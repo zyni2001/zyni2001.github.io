@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-27",
- "visitors": 1236,
+ "updated": "2026-11-28",
+ "visitors": 1239,
  "cities": 309,
  "countries": 37,
  "points": [
@@ -9,7 +9,7 @@
    "country": "United States",
    "lat": 34.05,
    "lng": -118.24,
-   "users": 110
+   "users": 111
   },
   {
    "city": "Berkeley",
@@ -23,7 +23,7 @@
    "country": "United States",
    "lat": 37.34,
    "lng": -121.89,
-   "users": 85
+   "users": 86
   },
   {
    "city": "Singapore",
@@ -37,7 +37,7 @@
    "country": "United States",
    "lat": 40.71,
    "lng": -74.01,
-   "users": 33
+   "users": 34
   },
   {
    "city": "Menlo Park",
