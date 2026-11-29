@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-28",
- "visitors": 1239,
- "cities": 309,
+ "updated": "2026-11-29",
+ "visitors": 1242,
+ "cities": 310,
  "countries": 37,
  "points": [
   {
@@ -100,7 +100,7 @@
    "country": "United States",
    "lat": 42.07,
    "lng": -87.79,
-   "users": 17
+   "users": 18
   },
   {
    "city": "Beijing",
@@ -611,6 +611,13 @@
    "country": "Switzerland",
    "lat": 46.52,
    "lng": 6.63,
+   "users": 2
+  },
+  {
+   "city": "Mexico City",
+   "country": "Mexico",
+   "lat": 19.43,
+   "lng": -99.13,
    "users": 2
   },
   {
@@ -1503,6 +1510,13 @@
    "users": 1
   },
   {
+   "city": "Marina",
+   "country": "United States",
+   "lat": 36.68,
+   "lng": -121.8,
+   "users": 1
+  },
+  {
    "city": "Markham",
    "country": "Canada",
    "lat": 43.87,
@@ -1521,13 +1535,6 @@
    "country": "United States",
    "lat": 47.62,
    "lng": -122.23,
-   "users": 1
-  },
-  {
-   "city": "Mexico City",
-   "country": "Mexico",
-   "lat": 19.43,
-   "lng": -99.13,
    "users": 1
   },
   {
