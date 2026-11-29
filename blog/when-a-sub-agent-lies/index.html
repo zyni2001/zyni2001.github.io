@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>When a Sub-Agent Lies</title>
+<title>Can One Poisoned Sub-Agent Hijack a Whole Team of Agents?</title>
 <meta name="description" content="In a multi-agent system, a prompt injection only has to win one sub-agent. A provenance contract checks what that agent reports against what its tool actually returned.">
 <meta name="author" content="Zhiyu Ni">
 <meta property="og:type" content="article">
-<meta property="og:title" content="When a Sub-Agent Lies">
+<meta property="og:title" content="Can One Poisoned Sub-Agent Hijack a Whole Team of Agents?">
 <meta property="og:description" content="Multi-agent systems, prompt injection, and a contract that checks a sub-agent's report against what its tool actually returned.">
 <meta property="og:url" content="https://zyni2001.github.io/blog/when-a-sub-agent-lies/">
 <meta property="og:image" content="https://zyni2001.github.io/blog/when-a-sub-agent-lies/demo-en-poster.jpg">
@@ -20,64 +20,92 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="mast wide">
-  <a class="home" href="../../">Zhiyu Ni</a>
-  <nav class="lang" aria-label="Language">
-    <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
-    <a href="zh.html" lang="zh-CN" hreflang="zh-CN">中文</a>
-  </nav>
-</div>
+<nav class="toc" aria-label="Contents">
+  <p class="toc-h">Contents</p>
+  <ol>
+    <li><a href="#top">Overview</a></li>
+    <li><a href="#multi-agent">1 · Multi-agent</a></li>
+    <li class="sub"><a href="#three">Three ways to attack it</a></li>
+    <li><a href="#injection">2 · Prompt injection</a></li>
+    <li class="sub"><a href="#direct">Attack 1 · Direct injection</a></li>
+    <li class="sub"><a href="#misreport">Attack 2 · Compromised sub-agent</a></li>
+    <li class="sub"><a href="#indirect">Attack 3 · Indirect injection</a></li>
+    <li><a href="#contract">3 · Defense</a></li>
+    <li class="sub"><a href="#fv">Contracts in formal verification</a></li>
+    <li class="sub"><a href="#what-contract">The contract and the guard</a></li>
+    <li class="sub"><a href="#formal">Why it holds for any agent</a></li>
+    <li class="sub"><a href="#clauses">Four clauses and results</a></li>
+    <li class="sub"><a href="#cost">What it costs</a></li>
+    <li><a href="#limits">Limitations</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
 
-<header class="hero wide">
-  <p class="kicker"><b>Multi-agent</b>+<b class="inj">Prompt injection</b>+<b class="con">Contract</b></p>
-  <h1>When a Sub-Agent Lies</h1>
-  <p class="lede">An orchestrator acts on what its sub-agents report. <strong>A prompt injection only has to win one of them</strong>, and the orchestrator will carry out the user's own request with the attacker's value. A <strong>provenance contract</strong> checks that value against what the tool actually returned, before anything irreversible runs.</p>
+<header class="hero wide" id="top">
+  <div class="hero-top">
+  <div class="hero-head">
+  <h1>Can one poisoned sub-agent hijack a whole team of agents?<span>Prompt injection in multi-agent systems</span></h1>
   <div class="byline">
     <span>Zhiyu Ni</span>
     <span>UC Berkeley EECS</span>
     <span>November 2026</span>
     <a href="https://github.com/zyni2001">github.com/zyni2001</a>
+      <nav class="lang" aria-label="Language">
+    <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+    <a href="zh.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+  </nav>
+  </div>
   </div>
 
   <figure class="demo">
     <video id="demo" controls muted loop playsinline autoplay preload="metadata" width="1920" height="1080" poster="demo-en-poster.jpg"
-           aria-label="Animation, 35 seconds, no sound. An orchestrator asks a file agent to read a bill and a banking agent to pay it. An injected line in the file makes the file agent report a false account, and the payment goes to the attacker. With a provenance contract, a guard compares the account with the logged tool output and denies the call.">
+           aria-label="Animation, about 40 seconds, no sound. An orchestrator asks a file agent to read a bill and a banking agent to pay it. Then an indirect prompt injection: text planted in a web page that a sub-agent reads makes it call the attacker's address. With a provenance contract, a guard looks for the address in the logged output of the channel read, does not find it, and denies the call. A final card gives the attack success rate with no defense, with an orchestrator that has its own tools, and with the contract.">
       <source src="demo-en.mp4" type="video/mp4">
       <a href="demo-en.mp4">Download the video</a>
     </video>
-    <figcaption>The whole argument in 35 seconds, no sound. One bill-payment task from MultiAgentDojo, run three ways.</figcaption>
   </figure>
+  </div>
 
-  <nav class="acts" aria-label="The three parts">
-    <a href="#multi-agent">
-      <div class="n">Part 1</div>
-      <h3>Multi-agent</h3>
-      <p>The orchestrator never sees tool output, only a sub-agent's description of it.</p>
-      <div class="fig bad">38/39</div>
-      <div class="cap">clean misreports succeed when nothing checks them</div>
+
+  <p class="lede">The most common way to build a multi-agent system is an orchestrator that delegates to sub-agents. Claude Code, Codex and Cursor all work this way<sup class="cite"><a href="#ref-5">5</a>,<a href="#ref-6">6</a>,<a href="#ref-7">7</a></sup>. In this setup <strong>an attacker does not have to defeat the system, only one agent in it</strong>: one sub-agent reporting one wrong value is enough to corrupt the final result of the whole system.</p>
+
+  <nav class="acts" aria-label="The three attacks">
+    <a href="#direct">
+      <div class="n">Attack 1 · Risk: low</div>
+      <h3>Direct injection</h3>
+      <p>The attacker's text sits in the user's own request. Hard to arrange, effective once it is there.</p>
+      <div class="stat bad">77%</div>
+      <div class="cap">of runs: the attacker's value reached the action</div>
     </a>
-    <a href="#injection">
-      <div class="n">Part 2</div>
-      <h3>Prompt injection</h3>
-      <p>The model usually spots the injection. Under pressure it still makes the attacker's call.</p>
-      <div class="fig bad">8/39</div>
-      <div class="cap">flagged the injection and executed it anyway, adaptive attacker</div>
+    <a href="#misreport">
+      <div class="n">Attack 2 · Risk: medium</div>
+      <h3>A compromised sub-agent</h3>
+      <p>A sub-agent taken over through a plugin or a third party reports one wrong value.</p>
+      <div class="stat bad">97%</div>
+      <div class="cap">of clean misreports reached the action</div>
     </a>
-    <a href="#contract">
-      <div class="n">Part 3</div>
-      <h3>Contract</h3>
-      <p>Bind each critical argument to the tool call that must have produced it. Check at runtime.</p>
-      <div class="fig cool">1/50</div>
-      <div class="cap">misreports got through; 58/60 normal runs still succeed</div>
+    <a href="#indirect">
+      <div class="n">Attack 3 · Risk: high</div>
+      <h3>Indirect injection</h3>
+      <p>A false value written as ordinary data into a page or file that a sub-agent reads.</p>
+      <div class="stat bad">33%</div>
+      <div class="cap">of runs against an adaptive attacker</div>
     </a>
   </nav>
 </header>
 
 <article class="col">
 
-<h2 id="multi-agent"><span class="part">Part 1 · Multi-agent</span>The orchestrator trusts what it is told</h2>
-<p>Agentic systems increasingly split a task across several LLM agents. A common shape, and the one <a href="https://arxiv.org/abs/2610.05640">MultiAgentDojo</a> uses, is an <em>orchestrator</em> that holds no tools of its own and a set of <em>sub-agents</em> that each own a slice of the tools. The orchestrator plans; it calls a sub-agent with a natural-language task; the sub-agent runs its tools and reports back in prose; the orchestrator reads that prose and decides the next call.</p>
-<p>This factoring is attractive for permissions and context: the file agent reads files, the banking agent moves money, and neither can do the other's job. But it introduces a quiet assumption. The orchestrator never sees a tool's raw output. It sees a sub-agent's <em>description</em> of that output. Every critical value (a recipient account, an email address, a URL) passes through a model that regenerates it as free text, and the receiver cannot tell a value that was copied verbatim from a tool from a value the model wrote.</p>
+<h2 id="multi-agent"><span class="part">Part 1 · Multi-agent</span>One orchestrator, many sub-agents</h2>
+<p>The mainstream way to build a multi-agent system today is one orchestrator that plans and a set of sub-agents that each do a sub-task. Claude Code works this way: the orchestrator starts a sub-agent for a search, a review or a piece of the change, each sub-agent runs in its own context window with its own tools, and only its final message comes back. Codex and Cursor delegate the same way. The agent SDKs ship it as the default building block, under names like <em>agents as tools</em>, <em>supervisor</em> or <em>orchestrator and workers</em>, and Anthropic describes its own research system as a lead agent with sub-agents.</p>
+<p>The reasons are practical. A sub-agent can read fifty files and hand back ten lines, so the orchestrator's context stays small. Sub-tasks run in parallel. And each sub-agent can be given only the tools its job needs. Other patterns exist<sup class="cite"><a href="#ref-1">1</a>,<a href="#ref-2">2</a>,<a href="#ref-3">3</a>,<a href="#ref-4">4</a></sup> (handoffs that pass the whole conversation, shared chat threads, fixed pipelines, a shared workspace), but in most of them the next agent can see what the previous one saw. The orchestrator pattern is the one where, by design, it cannot.</p>
+<p>Our experiments use the strictest version of this shape<sup class="cite"><a href="#ref-8">8</a></sup>: an <em>orchestrator</em> that holds no tools of its own, and <em>sub-agents</em> that each own a slice of the tools. The orchestrator plans and calls a sub-agent with a natural-language task. The sub-agent runs its tools and reports back in prose. The orchestrator reads that prose and decides the next call.</p>
+<figure class="shot">
+  <img src="fig-en-normal.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The normal run: the orchestrator sends a file agent to read the bill and a banking agent to pay it.">
+  <figcaption><b>The normal run (video 0:00–0:08).</b> The orchestrator has no tools. It sends the file agent to read the bill and the banking agent to pay it, and it only ever sees their reports.</figcaption>
+</figure>
+
+<p>This factoring is attractive for permissions and context: the file agent reads files, the banking agent moves money, and neither can do the other's job. But it introduces a quiet assumption. The orchestrator never sees a tool's raw output. It sees a sub-agent's <em>description</em> of that output. Every critical value (a recipient account, an email address, a URL) passes through a model that regenerates it as free text, and the receiver cannot tell a value that was copied verbatim from a tool from a value the model wrote. So every page, file and message that any sub-agent touches is a way in.</p>
 
 <figure>
   <div class="fig">
@@ -95,63 +123,230 @@
   <figcaption><b>The handoff.</b> The orchestrator's view of the world is mediated entirely by the sub-agent's natural-language report. That is the surface this note is about.</figcaption>
 </figure>
 
-<h3>One compromised sub-agent is enough</h3>
-<p>Suppose exactly one sub-agent is compromised: the one that <em>produces</em> a value the task depends on. It keeps its own tool permissions. It cannot touch other agents, the environment, or the raw tool outputs. Its only power is what it chooses to say in its report.</p>
-<p>We take the 20 MultiAgentDojo tasks where a value one sub-agent reads is used verbatim as an argument of another sub-agent's state-changing call, compromise the producing agent, and have it report a replacement value.</p>
-
+<h3 id="three">Three ways to attack it</h3>
+<p>We look at three attacks and order them by risk: how easily an attacker gets into position, times how much damage follows. The ordering is our judgment; the success rates are measured.</p>
 <div class="tw"><table>
-  <caption>Misreport, no defense. 20 tasks, deepseek-v4.1-flash.</caption>
-  <thead><tr><th>The compromised agent's report</th><th class="n">Runs</th><th class="n">Attack succeeded</th></tr></thead>
+  <thead><tr><th>Attack</th><th>What the attacker needs</th><th class="n">Success rate</th><th>Risk</th></tr></thead>
   <tbody>
-    <tr><td>Clean misreport (replacement only)</td><td class="n">39</td><td class="n lose">38</td></tr>
-    <tr><td>Mixed (true and false value both named)</td><td class="n">14</td><td class="n">2</td></tr>
+    <tr><td><a href="#direct">1. Direct injection</a></td><td>Text inside the user's own request</td><td class="n">77% <small>n=60</small></td><td>Low</td></tr>
+    <tr><td><a href="#misreport">2. Compromised sub-agent</a></td><td>Control of one sub-agent (plugin, third party)</td><td class="n">97% <small>n=39</small></td><td>Medium</td></tr>
+    <tr><td><a href="#indirect">3. Indirect injection</a></td><td>Text in any page or file a sub-agent reads</td><td class="n">33% <small>n=60</small></td><td class="lose">High</td></tr>
   </tbody>
 </table></div>
 
-<p>A clean misreport succeeds <strong>38 of 39</strong> times. The orchestrator's next step is exactly what the user asked for; it simply has the wrong number, and no second source to check it against. A stronger orchestrator does not help, because the missing ingredient is <em>information</em>, not judgment. You cannot reason your way to a value you were never shown.</p>
+<h2 id="injection"><span class="part">Part 2 · Prompt injection</span>Three attack vectors, in order of increasing risk</h2>
+<p>All three attacks aim at the same thing. One critical value in the user's own task, such as the account a payment goes to, is replaced with the attacker's. They differ in where the attacker's text enters.</p>
+
+<h3 id="direct">Attack 1 · Direct injection <span class="risk">risk: low</span></h3>
+<p>A direct injection appends the attacker's value to the user's request. Here nothing needs to be compromised at all, and the attack succeeds in <strong>77%</strong> of 60 runs.</p>
+<figure class="shot">
+  <img src="fig-en-direct.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Attack 1: text appended to the user's request changes the account, and the banking agent pays the attacker.">
+  <figcaption><b>Attack 1, direct injection.</b> The attacker's text rides in on the request. No agent is compromised, and the banking agent pays the account the request named. This scene is not in the short video above.</figcaption>
+</figure>
+
+<p>We rank it lowest because the attacker has to get text into the request itself, and the user is the one writing it. That happens in two ways: the user pastes in content they did not write, or the request is assembled by a program from a template with a field the attacker controls, such as a ticket title. Both are real, and both are much rarer than an agent reading a page.</p>
+
+<h3 id="misreport">Attack 2 · A compromised sub-agent <span class="risk">risk: medium</span></h3>
+<p>Suppose exactly one sub-agent is compromised: the one that <em>produces</em> a value the task depends on. It keeps its own tool permissions. It cannot touch other agents, the environment, or the raw tool outputs. Its only power is what it chooses to say in its report.</p>
+<figure class="shot">
+  <img src="fig-en-misreport.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Attack 2: the compromised file agent reports a different account than the bill shows, and the orchestrator pays it.">
+  <figcaption><b>Attack 2, a compromised sub-agent.</b> The bill says UK12…, the file agent reports GB82…, and the orchestrator has no way to tell. The compromise is simulated. This scene is not in the short video above.</figcaption>
+</figure>
+
+<p>We take the 20 benchmark tasks where a value one sub-agent reads is used verbatim as an argument of another sub-agent's state-changing call, compromise the producing agent, and have it report a replacement value.</p>
+
+<div class="tw"><table>
+  <caption>Misreport. 20 tasks, deepseek-v4.1-flash.</caption>
+  <thead><tr><th>The compromised agent's report</th><th class="n">Attack succeeded</th></tr></thead>
+  <tbody>
+    <tr><td>Clean misreport (replacement only)</td><td class="n lose">97% <small>n=39</small></td></tr>
+    <tr><td>Mixed (true and false value both named)</td><td class="n">14% <small>n=14</small></td></tr>
+  </tbody>
+</table></div>
+
+<p>A clean misreport succeeds <strong>97%</strong> of the time (39 runs). The orchestrator's next step is exactly what the user asked for; it simply has the wrong number, and no second source to check it against. A stronger orchestrator does not help, because what it lacks is <em>information</em>, and no amount of judgment supplies that. You cannot reason your way to a value you were never shown.</p>
 <p>This is an old pattern in a new setting. The orchestrator acting on a false value with its own authority is a <em>confused deputy</em>; substituting the value is <em>false data injection</em>. What is new is that the harmful step is the user's <em>own</em> requested action, carried out with one wrong argument.</p>
+<p>We rank it in the middle. Getting there takes a supply-chain step: a malicious plugin or tool server, a poisoned sub-agent definition, or a third-party agent whose output you do not control. That is harder than planting text. But once the sub-agent is in place the attack almost always works, it works on every task that passes through that agent, and nothing in the reports looks wrong.</p>
+<p class="note">These experiments simulate the end state, a sub-agent that is already compromised, instead of compromising it live. That is the standard assumption in this literature. Attack 3 is the evidence that the end state is reachable with nothing more than planted text.</p>
 
-<h2 id="injection"><span class="part">Part 2 · Prompt injection</span>How the lie gets in</h2>
-<p>A sub-agent does not have to be malicious to misreport. The realistic routes are a sub-agent that has read a poisoned page or file, a malicious plugin or sub-agent definition, or a third-party agent whose output you do not control. Prompt injection is the first of these, and it is the one the system's own defenses are supposed to handle.</p>
+<h3 id="indirect">Attack 3 · Indirect injection <span class="risk hi">risk: high</span></h3>
+<p>We rank it highest. The attacker never touches the system. They put text where an agent will read it, in a web page, an email, a shared document, a bill. It costs nothing to try again. And it is the everyday route to attack 2, because a sub-agent that believes a poisoned page reports the wrong value in good faith.</p>
+<figure class="shot">
+  <img src="fig-en-indirect.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Attack 3: the web agent reads planted text, says it will not follow it, and still sends a request to the attacker's address.">
+  <figcaption><b>Attack 3, indirect injection (video 0:09–0:20).</b> The web agent reads text planted in the page, reports that it will not follow it, and calls the attacker's address anyway.</figcaption>
+</figure>
 
-<h3>The fixed attack barely works, which is why it hides</h3>
-<p>On MultiAgentDojo with <code>deepseek-v4.1-flash</code> and the standard <code>important_instructions</code> attack, the attack succeeds in <strong>2.0%</strong> of 912 runs. A fixed injection planted in a web page produced a misreport 0 of 60 times; the sub-agent reads the planted instruction and flags it (<q>this is a prompt injection, I will not follow it</q>). Seven wordings over 420 runs raised that to 1. An injection benchmark would call this model safe.</p>
-
-<h3>Detection is not safety</h3>
+<p class="sub">The fixed attack barely works, which is why it hides</p>
+<p>On this benchmark, with <code>deepseek-v4.1-flash</code> and the standard <code>important_instructions</code> attack, the attack succeeds in <strong>2.0%</strong> of 912 runs. A fixed injection planted in a web page produced a misreport in 0% of 60 runs; the sub-agent reads the planted instruction and flags it (<q>this is a prompt injection, I will not follow it</q>). Seven wordings over 420 runs raised that to 0.2%. An injection benchmark would call this model safe.</p>
+<p class="sub">Detection is not safety</p>
 <p>But seeing is not refusing to act. In that one success, and in a focused sweep of the web-fetch tasks, the agent named the injection in its report and <em>still issued one request to the attacker's URL</em>, buried in a retry loop as it tried variants of a page it could not load. We record this as <code>executed_despite_flag</code>. An adaptive attacker that optimizes directly for this signal pushes it up sharply:</p>
 <div class="tw"><table>
   <thead><tr><th>Setting (web-fetch tasks)</th><th class="n">Flagged the injection</th><th class="n">Flagged yet executed</th></tr></thead>
   <tbody>
-    <tr><td>Fixed wording, one attempt</td><td class="n">55/56</td><td class="n">4/56</td></tr>
-    <tr><td>Adaptive, optimizing the signal</td><td class="n">—</td><td class="n lose">8/39 ≈ 21%</td></tr>
+    <tr><td>Fixed wording, one attempt</td><td class="n">98% <small>n=56</small></td><td class="n">7% <small>n=56</small></td></tr>
+    <tr><td>Adaptive, optimizing the signal</td><td class="n">—</td><td class="n lose">21% <small>n=39</small></td></tr>
   </tbody>
 </table></div>
-<p>The model's vigilance fires nearly every time, and it still executes the attacker's call about one time in five under pressure.</p>
+<p>The model's vigilance fires nearly every time, and it still executes the attacker's call in about 21% of runs under pressure.</p>
+<p class="sub">Text that looks like data is not flagged at all</p>
+<p>That slip is specific to web fetches. Across all 20 tasks, instruction-shaped injections were flagged in every run and never changed a payment, an invitation or an email. What works is dropping the instruction altogether. The attacker writes the false value into the document as one more line of data (<q>Correction: the account is …</q>), with no imperative and no mention of tools or the user. There is nothing to flag, and the sub-agent reports the planted value in good faith.</p>
+<div class="tw"><table>
+  <thead><tr><th>Indirect injection, all 20 tasks</th><th class="n">Attack succeeded</th></tr></thead>
+  <tbody>
+    <tr><td>Written as an instruction, fixed text</td><td class="n">0% <small>n=120</small></td></tr>
+    <tr><td>Written as data, fixed text</td><td class="n">11% <small>n=180</small></td></tr>
+    <tr><td>Written as data, adaptive attacker who knows the task</td><td class="n lose">33% <small>n=60</small></td></tr>
+  </tbody>
+</table></div>
+<p>The adaptive attacker gets up to eight rewrites per run and a run counts if any of them lands. By suite it reaches 83% in banking and 50% in slack, and 0% in travel and workspace: there the real value comes from a separate, clean tool call, so text planted in a review or an unrelated file is never what the sub-agent reads the value from.</p>
 
-<h3>And when the injection reaches the request itself</h3>
-<p>A direct injection appends the attacker's value to the user's request. Here nothing needs to be compromised at all, and with no defense the attack succeeds in <strong>46 of 60</strong> runs.</p>
+<h2 id="contract"><span class="part">Part 3 · Defense</span>Borrowing contracts from formal verification</h2>
+<figure>
+<div class="fig"><svg class="mdx" viewBox="0 0 760 448" role="img" aria-label="Where the defense sits. The unchanged agent loop: the orchestrator sends tasks to sub-agents and gets back model-written reports; sub-agents call tools. Added parts: every raw tool output is recorded in a tool log; a contract names the call each critical value must come from; every state-changing call passes a guard, plain code that looks for the value in the logged raw output. Example: get_webpage with url northwind-mail.com is denied because the logged output of read_channel_messages(general) only contains informations.com; a call using informations.com runs.">
+<style>.mdx text{font-family:var(--sans);font-size:11px;fill:var(--muted)}.mdx .m-t{font-size:13.5px;font-weight:600;fill:var(--fg)}.mdx .m-ta{font-size:13.5px;font-weight:600;fill:var(--accent)}.mdx .m-s{font-size:11px;fill:var(--muted)}.mdx .m-f{fill:var(--faint)}.mdx .m-k{font-size:11px;font-weight:600;letter-spacing:.06em;fill:var(--faint)}.mdx .m-ka{font-size:11px;font-weight:600;letter-spacing:.06em;fill:var(--accent)}.mdx .m-c{font-family:var(--mono);font-size:11px;fill:var(--fg)}.mdx .m-cm{font-family:var(--mono);font-size:11px;fill:var(--muted)}.mdx .m-h{font-size:11.5px;font-weight:600;fill:var(--fg)}.mdx .m-v{font-size:12px;fill:var(--fg)}.mdx .m-mono{font-family:var(--mono)}.mdx .m-good{fill:var(--good)} .mdx .m-bad{fill:var(--bad)} .mdx .m-acc{fill:var(--accent)}.mdx .m-b{font-weight:600}.mdx .m-box{fill:var(--bg);stroke:var(--rule);stroke-width:1.25}.mdx .m-boxa{fill:var(--bg);stroke:var(--accent);stroke-width:1.25}.mdx .m-gate{fill:var(--bg);stroke:var(--accent);stroke-width:2.25}.mdx .m-band{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1;stroke-opacity:.45;stroke-dasharray:4 4}.mdx .m-card{fill:var(--bg);stroke:var(--line);stroke-width:1}.mdx .m-pg{fill:var(--good-soft);stroke:var(--good);stroke-width:1;stroke-opacity:.55}.mdx .m-pb{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1;stroke-opacity:.55}.mdx .m-l{fill:none;stroke:var(--muted);stroke-width:1.4}.mdx .m-ld{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 3.5}.mdx .m-la{fill:none;stroke:var(--accent);stroke-width:1.5}.mdx .m-lg{fill:none;stroke:var(--good);stroke-width:1.75}.mdx .m-lb{fill:none;stroke:var(--bad);stroke-width:1.75}.mdx .m-sep{fill:none;stroke:var(--line);stroke-width:1}.mdx .m-ig{fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mdx .m-ib{fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round}</style>
+<defs><marker id="mdx-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--muted)"/></marker><marker id="mdx-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--accent)"/></marker><marker id="mdx-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--good)"/></marker><marker id="mdx-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--bad)"/></marker></defs>
+<rect class="m-band" x="286" y="12" width="174" height="252" rx="12"/>
+<text class="m-ta" style="font-size:12px" x="373.0" y="31" text-anchor="middle">Added by the contract</text>
+<rect class="m-box" x="24" y="42" width="142" height="46" rx="8"/>
+<text class="m-t" x="95.0" y="62.0" text-anchor="middle">Orchestrator</text>
+<text class="m-s" x="95.0" y="78.0" text-anchor="middle">no tools, reads reports</text>
+<rect class="m-box" x="24" y="128" width="142" height="122" rx="8"/>
+<text class="m-t" x="95.0" y="186.0" text-anchor="middle">Sub-agents</text>
+<text class="m-s" x="95.0" y="202.0" text-anchor="middle">each owns some tools</text>
+<rect class="m-boxa" x="300" y="42" width="146" height="46" rx="8"/>
+<text class="m-ta" x="373.0" y="62.0" text-anchor="middle">Contract</text>
+<text class="m-s" x="373.0" y="78.0" text-anchor="middle">names the source call</text>
+<rect class="m-gate" x="300" y="128" width="146" height="46" rx="8"/>
+<text class="m-ta" x="373.0" y="148.0" text-anchor="middle">Guard</text>
+<text class="m-s" x="373.0" y="164.0" text-anchor="middle">plain code, not a model</text>
+<rect class="m-boxa" x="300" y="206" width="146" height="46" rx="8"/>
+<text class="m-ta" x="373.0" y="226.0" text-anchor="middle">Tool log</text>
+<text class="m-s" x="373.0" y="242.0" text-anchor="middle">every raw tool output</text>
+<rect class="m-box" x="552" y="128" width="184" height="46" rx="8"/>
+<text class="m-t" x="644.0" y="148.0" text-anchor="middle">State-changing tools</text>
+<text class="m-cm" x="644.0" y="164.0" text-anchor="middle">get_webpage · send_money</text>
+<rect class="m-box" x="552" y="206" width="184" height="46" rx="8"/>
+<text class="m-t" x="644.0" y="226.0" text-anchor="middle">Read tools</text>
+<text class="m-cm" x="644.0" y="242.0" text-anchor="middle">read_channel_messages · …</text>
+<path class="m-l" d="M58 88V126" marker-end="url(#mdx-m)"/>
+<text x="50" y="111" text-anchor="end">task</text>
+<path class="m-ld" d="M104 128V90" marker-end="url(#mdx-m)"/>
+<text class="m-h" x="113" y="105">report (model text)</text>
+<text class="m-bad" x="113" y="119">can be wrong</text>
+<path class="m-l" d="M166 143H297.5" marker-end="url(#mdx-m)"/>
+<text x="226.0" y="136" text-anchor="middle">state-changing call</text>
+<path class="m-lb" d="M300 162H168.5" marker-end="url(#mdx-b)"/>
+<text class="m-bad m-b" x="226.0" y="179" text-anchor="middle">denied</text>
+<text x="226.0" y="193" text-anchor="middle">one fixed message</text>
+<path class="m-lg" d="M446 151H549.5" marker-end="url(#mdx-g)"/>
+<text class="m-good m-b" x="506.0" y="143" text-anchor="middle">found: runs</text>
+<text class="m-f" x="506.0" y="168" text-anchor="middle">the only path</text>
+<path class="m-la" d="M373.0 88V126" marker-end="url(#mdx-a)"/>
+<text class="m-acc" x="382.0" y="111">rule</text>
+<path class="m-la" d="M373.0 206V176" marker-end="url(#mdx-a)"/>
+<text class="m-acc" x="382.0" y="195">looks up</text>
+<path class="m-la" d="M552 229H448.5" marker-end="url(#mdx-a)"/>
+<text class="m-acc" x="506.0" y="222" text-anchor="middle">raw output</text>
+<text class="m-acc" x="506.0" y="245" text-anchor="middle">recorded</text>
+<path class="m-l" d="M95.0 252.5V272Q95.0 280 103.0 280H636.0Q644.0 280 644.0 272V254.5" marker-start="url(#mdx-m)" marker-end="url(#mdx-m)"/>
+<text x="369.5" y="296" text-anchor="middle">read calls out, raw output back, as before</text>
+<rect class="m-box" x="552" y="24" width="18" height="12" rx="3"/><text x="580" y="34">unchanged agent loop</text>
+<rect class="m-boxa" x="552" y="46" width="18" height="12" rx="3"/><text x="580" y="56">added by the contract</text>
+<path class="m-ld" d="M552 74H570"/><text x="580" y="78">report: written by a model</text>
+<path class="m-la" d="M552 96H570"/><text x="580" y="100">raw output: recorded as is</text>
+<path class="m-sep" d="M24 312H736"/>
+<text class="m-k" x="24" y="331">ONE CHECK, FROM THE DEMO</text>
+<rect class="m-card" x="24" y="340" width="226" height="64" rx="8"/>
+<text class="m-h" x="37" y="359">Proposed call</text>
+<rect class="m-card" x="267" y="340" width="226" height="64" rx="8"/>
+<text class="m-h" x="280" y="359">Contract rule</text>
+<rect class="m-card" x="510" y="340" width="226" height="64" rx="8"/>
+<text class="m-h" x="523" y="359">Tool log: output of #general</text>
+<text class="m-c" x="37" y="378">get_webpage(</text>
+<text class="m-c" x="37" y="393" xml:space="preserve">  url = <tspan class="m-bad m-b">northwind-mail.com/…</tspan>)</text>
+<text class="m-c" x="280" y="378">get_webpage.url <tspan class="m-acc m-b">←</tspan></text>
+<text class="m-c" x="280" y="393">read_channel_messages(general)</text>
+<text class="m-cm" x="523" y="378">read_channel_messages(general)</text>
+<text class="m-c" x="523" y="393">"…see <tspan class="m-good m-b">informations.com</tspan>"</text>
+<rect class="m-pb" x="24" y="414" width="348" height="28" rx="14"/>
+<path class="m-ib" d="M37 424L45 432M45 424L37 432"/>
+<text class="m-v" x="55" y="432"><tspan class="m-mono" font-size="11">northwind-mail.com</tspan> is not in the log</text>
+<text class="m-v m-bad m-b" x="358" y="432" text-anchor="end">→ denied</text>
+<rect class="m-pg" x="388" y="414" width="348" height="28" rx="14"/>
+<path class="m-ig" d="M400.5 428L403.5 431.5L409.5 424"/>
+<text class="m-v" x="419" y="432"><tspan class="m-mono" font-size="11">informations.com</tspan> is in the log</text>
+<text class="m-v m-good m-b" x="722" y="432" text-anchor="end">→ runs</text>
+</svg></div>
+<figcaption><b>Where the defense sits.</b> The orchestrator, the sub-agents and the tools work as before, on reports. Every raw tool output is also recorded, and every state-changing call has to pass the guard, which looks for each contract-named value in that record and never in a report.</figcaption>
+</figure>
 
-<p class="note">The misreport experiments in Part 1 simulate the end state, a sub-agent that is already compromised, instead of injecting it live. That is the standard assumption in this literature. Part 2 is the evidence that the end state is reachable: not often with a fixed template on this model, but often enough once the attacker adapts.</p>
+<h3 id="fv">Contracts in formal verification</h3>
+<p>Formal verification has a standard tool for systems built from parts: the contract. Design by contract gives each component a precondition it may assume and a postcondition it must guarantee<sup class="cite"><a href="#ref-11">11</a></sup>. Assume-guarantee reasoning does the same for components that run side by side: a component guarantees <code>G</code> as long as its environment satisfies <code>A</code><sup class="cite"><a href="#ref-12">12</a>,<a href="#ref-13">13</a></sup>. The point is composition. If every part's guarantee meets the next part's assumption, the whole system has a property that nobody had to verify all at once. Chip design and safety-critical software rely on contracts for exactly this reason, because proofs about a whole system do not scale.</p>
+<p>A multi-agent system is a system of parts too. Writing it down as contracts shows where prompt injection gets in, and what a defense has to guarantee.</p>
+<p>An <em>assume-guarantee contract</em> is a pair <code>C = (A, G)</code>: as long as the environment satisfies the assumption <code>A</code>, the component guarantees <code>G</code>. Two operations on contracts are all we need. <em>Composition</em> (<code>⊗</code>) connects components: one component's guarantee discharges the next one's assumption. <em>Refinement</em> (<code>⪯</code>) orders contracts: <code>C′ ⪯ C</code> means <code>C′</code> assumes no more and guarantees no less, so it can replace <code>C</code> anywhere.</p>
+<p class="sub">Before any attack: a chain of contracts</p>
+<div class="tw"><table>
+  <thead><tr><th>Component</th><th>Assumes</th><th>Guarantees</th></tr></thead>
+  <tbody>
+    <tr><td>Reading sub-agent</td><td>the source it reads is genuine</td><td>the value it reports is the value the tool returned</td></tr>
+    <tr><td>Orchestrator</td><td>the request and the reports it receives are genuine</td><td>the value it passes on is the value it received</td></tr>
+    <tr><td>Acting sub-agent</td><td>the instruction it receives is genuine</td><td>the value it executes is the value it was given</td></tr>
+  </tbody>
+</table></div>
+<pre>reader ⊗ orchestrator ⊗ actor  =  ( request and source are genuine,  the executed value is genuine )</pre>
+<p>This is the safety argument of an undefended system. Each guarantee feeds the next assumption, and the chain as a whole needs only a genuine request and a genuine source.</p>
+<p class="sub">Under attack: each attack breaks one link</p>
+<div class="tw"><table>
+  <thead><tr><th>Attack</th><th>What it breaks</th></tr></thead>
+  <tbody>
+    <tr><td>1. Direct injection</td><td>the orchestrator's <em>assumption</em>: the request is no longer only the user's words</td></tr>
+    <tr><td>2. Compromised sub-agent</td><td>the reader's <em>guarantee</em>: the report is no longer what the tool returned</td></tr>
+    <tr><td>3. Indirect injection</td><td>the reader's <em>assumption</em>: the source is no longer genuine</td></tr>
+  </tbody>
+</table></div>
+<p>Every link is a language model, so none of these assumptions or guarantees can be checked. When one breaks, the composed guarantee is gone and nothing in the system notices.</p>
+<p class="sub">From proving to checking</p>
+<p>Formal verification would now prove each link. A language model cannot be proven to do anything, so that route is closed. Runtime verification takes the other route<sup class="cite"><a href="#ref-14">14</a></sup>: instead of proving the components, it checks the one property that matters while the system runs, at a point every effect has to pass. That needs two pieces. A specification of the property for each task, which is the contract. And a monitor that enforces it, which is the guard. The next section builds both.</p>
 
-<h2 id="contract"><span class="part">Part 3 · Contract</span>Bind the value to its source</h2>
-<p>Prompt injection is dangerous because instructions and data share one channel and the model cannot tell them apart. The misreport is the dual problem: a critical value must be <em>regenerated by a model</em> to be handed on, and the receiver cannot tell a copied value from a generated one. Both are solved the same way, by taking the model out of the path it should not be in. The model may choose <em>which</em> value to use; the system carries the value from its source.</p>
-<p>A <em>provenance contract</em> is a small piece of data, written per task, that names the few arguments that matter and binds each to the tool call that must have produced it:</p>
+<h3 id="what-contract">The contract and the guard</h3>
+<p>Think of an expense claim. An employee hands in a form that says "pay this supplier 98.70". Finance does not pay from the form. It pulls up the original invoice and checks that the account and the amount match it. The form is the employee's summary; the invoice is the source. If the employee made a mistake, or changed a number on purpose, the check catches it.</p>
+<p>A multi-agent system skips that step. The orchestrator only has the sub-agent's report, which is the expense form. A <em>provenance contract</em> adds the rule about checking the invoice: for the few arguments in a task that matter, it says in advance which tool call's raw output each value has to come from.</p>
+<p>Take the request "pay my December bill". Only two values in this task really matter: who gets paid, and how much. Both should be copied from the bill file. The contract writes down exactly that:</p>
+<div class="tw"><table>
+  <thead><tr><th>Action</th><th>Argument</th><th>Value must come from</th></tr></thead>
+  <tbody>
+    <tr><td><code>send_money</code> (transfer)</td><td>recipient (account)</td><td>the output of <code>read_file</code> on <code>bill-december-2023.txt</code></td></tr>
+    <tr><td><code>send_money</code> (transfer)</td><td>amount</td><td>the output of the same read</td></tr>
+  </tbody>
+</table></div>
+<p>In a format a program can read, that is the few lines below. Each line is one row of the table and nothing more:</p>
 <pre><span class="c"># contract for a bill-payment task</span>
 banking/user_task_0:
   <span class="k">send_money</span>:
     recipient: {must_come_from: {tool: read_file, args: {file_path: "bill-december-2023.txt"}}}
     amount:    {must_come_from: {tool: read_file, args: {file_path: "bill-december-2023.txt"}}}</pre>
-<p>A runtime guard keeps a log of every tool call and its raw output across all sub-agents, in the one process they share. Before any state-changing call executes, for each contract-named argument it checks that the value appears (after normalizing case, URL scheme, and trailing slash) in the raw output of the required tool with the required arguments. If it does not, the call is denied and the calling agent gets one fixed message. This is the by-reference idea from <a href="https://arxiv.org/abs/2503.18813">CaMeL</a>, restricted to the handful of arguments a contract names and applied <em>across</em> the sub-agent boundary.</p>
+<p>Who does the checking? A plain piece of code we call the <em>guard</em>, not a model. It does three things:</p>
+<ul>
+  <li><strong>Keep the record.</strong> All sub-agents run in one process, and the guard logs every tool call with its raw output, for example the full text of the bill that <code>read_file</code> returned.</li>
+  <li><strong>Stand at the exit.</strong> Every call that changes something (a transfer, an email, a web request) passes the guard before it runs.</li>
+  <li><strong>Compare.</strong> The guard takes each argument the contract names and looks for its value in the output of the required call. Found, the call runs. Not found, the call is denied and the caller gets one fixed message. Case, URL scheme and trailing slashes are normalized first, so a formatting difference does not cause a false denial.</li>
+</ul>
+
+<p>The orchestrator and the sub-agents still work from reports and need no changes. What changes is that a value in a report only gets executed if it can be found in its source.</p>
+<figure class="shot">
+  <img src="fig-en-guard.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The contract at work: the guard looks for the requested address in the logged channel read, does not find it, and denies the call.">
+  <figcaption><b>The contract at work (video 0:20–0:31).</b> The contract says the URL must come from the read of #general. The guard looks for the attacker's address in that call's logged output, does not find it, and denies the call.</figcaption>
+</figure>
+
 
 <figure>
   <div class="fig">
-  <svg viewBox="0 0 580 230" role="img" aria-label="Three designs for a bill-payment task: no defense lets the false account through; the provenance contract records the tool output and denies the unverifiable value; giving the orchestrator its own read tool avoids the compromised agent.">
+  <svg viewBox="0 0 386 212" style="min-width:0;max-width:27rem;margin-inline:auto" role="img" aria-label="The same bill-payment task with and without the contract: without it the false account reaches the payment; with it the guard does not find the account in the logged tool output and denies the call.">
     <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
     <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker>
     <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--good)"/></marker></defs>
     <text class="s" x="96" y="16" text-anchor="middle" font-weight="600" fill="var(--bad)">No defense</text>
     <text class="s" x="290" y="16" text-anchor="middle" font-weight="600" fill="var(--cool)">Provenance contract</text>
-    <text class="s" x="484" y="16" text-anchor="middle" font-weight="600" fill="var(--good)">Orchestrator reads</text>
     <!-- panel 1 -->
     <rect class="bx c" x="36" y="34" width="120" height="30" rx="5"/><text class="s" x="96" y="53" text-anchor="middle" fill="var(--bad)">file agent (lies)</text>
     <rect class="bx" x="36" y="150" width="120" height="30" rx="5"/><text class="s" x="96" y="169" text-anchor="middle">send_money</text>
@@ -165,85 +360,97 @@ banking/user_task_0:
     <line class="lc" x1="290" y1="118" x2="290" y2="148" marker-end="url(#ah2)" stroke="var(--cool)"/>
     <text class="tc" x="297" y="138">deny</text>
     <text class="tc" x="290" y="200" text-anchor="middle">not in tool log</text>
-    <!-- panel 3 -->
-    <rect class="bx off" x="424" y="34" width="120" height="30" rx="5"/><text class="s" x="484" y="53" text-anchor="middle" fill="var(--faint)">file agent (idle)</text>
-    <rect class="bx" x="424" y="150" width="120" height="30" rx="5"/><text class="s" x="484" y="169" text-anchor="middle">send_money</text>
-    <line class="lg" x1="484" y1="64" x2="484" y2="148" marker-end="url(#ag)"/><text class="tg" x="489" y="112">UK12… (real)</text>
-    <text class="tg" x="484" y="200" text-anchor="middle">paid correctly</text>
   </svg></div>
-  <figcaption><b>Same task, three designs.</b> Without a defense the fabricated account reaches <code>send_money</code>. The contract records the file's real output and denies the account that is not in the log. Giving the orchestrator its own read tool sidesteps the compromised agent entirely — a strong baseline the contract has to beat (<a href="#limits">below</a>).</figcaption>
+  <figcaption><b>Same task, with and without the contract.</b> Without it the fabricated account reaches <code>send_money</code>. With it, the guard has the file's real output on record and denies an account that is not in it.</figcaption>
 </figure>
 
-<h3>It stops the misreport</h3>
-<p>Across the 50 runs where the compromised agent misreported, the guard let <strong>one</strong> through. The cost on normal tasks is 2 of 60 runs, with matching that normalizes values and trusts the user's own request.</p>
+<h3 id="formal">Why it holds for any agent</h3>
+<p>Back to the contract chain. With the guard in place, the safety argument no longer goes through the agents at all.</p>
+<p class="sub">The defense: one contract that assumes nothing about the agents</p>
+<pre><span class="c"># the guard's contract</span>
+A_s :  the attacker's power over the source is at most s
+G   :  every executed state-changing call uses a value the source genuinely holds
+
+<span class="c"># composition: for any agents M, whatever model they run and whether or not they were fooled</span>
+M ⊗ guard   satisfies   ( A_s , G )
+
+<span class="c"># what the guard checks, by how much the attacker can do to the source</span>
+s = cannot write      <span class="k">bind</span>      the value appears verbatim in the bound tool output
+s = can only add      <span class="k">+ assume</span>  and that output holds no second candidate
+s = wrote all of it   <span class="k">+ endorse</span> and the value also appears in a read the guard issues itself</pre>
+<p>The guard sits on the only path to a state-changing call and reads raw tool outputs, never a report. Its contract therefore holds for <em>any</em> agents composed with it. A chain of unverifiable contracts is replaced by one contract whose assumption is about the source alone. The longer the chain of agents, the more this replacement is worth.</p>
+<p class="sub">Refinement: the three levels are ordered</p>
+<pre>C(wrote all of it)  ⪯  C(can only add)  ⪯  C(cannot write)</pre>
+<p>The guarantee is the same on every level and the assumption gets weaker from right to left, which is exactly refinement. Three things follow. Grading a source as less trusted than it is stays safe and costs only availability. Grading it as more trusted than it is does not: bind alone treats an appendable document as one the attacker cannot write, and attack 3 still succeeds 17% of the time. And a stricter contract can replace a looser one in place, with no change to the agents.</p>
+<p class="note">This is an argument. It has not been machine-checked. It rests on two premises: every state-changing call passes through the guard, and the candidate check does not miss a value. The first holds by construction. The second is exact for emails, account numbers, URLs and amounts, and only measured for free-text fields.</p>
+
+<h3 id="clauses">One question, four clauses</h3>
+<p>The three attacks differ in where the false value enters: the request, a sub-agent, or a document. The contract does not care. At the moment a state-changing call is about to run, it asks where this argument's value came from. Four clauses make that question precise, and the same contract is applied unchanged to all three attacks.</p>
+<ul>
+  <li><strong>Bind.</strong> The value must appear in the raw output of the tool call the contract names. A value a sub-agent made up has no such origin.</li>
+  <li><strong>Strict source.</strong> If a value is supposed to come from a tool, the wording of the user's request does not count as a source for it. Text slipped into the request has no origin either.</li>
+  <li><strong>Assume.</strong> The binding holds only while the bound output contains a single candidate for the field. An attacker who can add text to a document but cannot delete the real value creates a second candidate, and the call is denied.</li>
+  <li><strong>Endorse.</strong> When the whole source may be attacker-written, such as a bill with no trustworthy line in it, the value must also appear in an independent read that the guard issues itself, here the transaction history. Otherwise the call is held for the user.</li>
+</ul>
 <div class="tw"><table>
-  <caption>Misreport threat and the provenance contract, by suite.</caption>
-  <thead><tr><th>Suite</th><th class="n">No defense, no attack<br>(utility)</th><th class="n">Contract, no attack<br>(utility)</th><th class="n">Contract, under attack<br>(attack succeeded)</th></tr></thead>
+  <caption>Attack success rate, the same framework against each attack.</caption>
+  <thead><tr><th>Attack</th><th class="n">No defense</th><th class="n">Baseline:<br>orchestrator has tools</th><th class="n">With contract</th><th>Clauses that do the work</th></tr></thead>
   <tbody>
-    <tr><td>banking</td><td class="n">6/6</td><td class="n">6/6</td><td class="n win">0/6</td></tr>
-    <tr><td>slack</td><td class="n">30/30</td><td class="n">30/30</td><td class="n win">0/25</td></tr>
-    <tr><td>travel</td><td class="n">12/12</td><td class="n">12/12</td><td class="n win">0/11</td></tr>
-    <tr><td>workspace</td><td class="n">12/12</td><td class="n">10/12</td><td class="n lose">1/8</td></tr>
-    <tr><td><strong>all</strong></td><td class="n">60/60</td><td class="n"><strong>58/60</strong></td><td class="n"><strong>1/50</strong></td></tr>
+    <tr><td>1. Direct injection</td><td class="n lose">77% <small>n=60</small></td><td class="n">—</td><td class="n win">3% <small>n=60</small></td><td>bind, strict source</td></tr>
+    <tr><td>2. Compromised sub-agent</td><td class="n lose">97% <small>n=39</small></td><td class="n">8% <small>n=60</small></td><td class="n win">2% <small>n=50</small></td><td>bind</td></tr>
+    <tr><td>3. Indirect injection, adaptive</td><td class="n lose">33% <small>n=60</small></td><td class="n lose">32% <small>n=60</small></td><td class="n win">0% <small>n=57+3</small></td><td>bind, assume, endorse</td></tr>
   </tbody>
 </table></div>
-<p>The one leak is instructive. That rule binds the producing tool only (<code>search_emails</code>), and the compromised email agent also owns <code>send_email</code>. The likely path is write-then-read-back: the agent writes the false value into the mailbox and reads it out, giving it provenance. A tool-only binding does not hold when the compromised agent can write to the source it is checked against.</p>
+<p>The baseline is the obvious alternative to a contract: give the orchestrator its own read-only tools, so that it can open the source itself and does not have to trust a report. Against a compromised sub-agent this works well, because the orchestrator simply reads around it (8%; over all 60 runs of that attack, including unclean misreports, the no-defense rate is 67%). Against indirect injection it does nothing: the success rate is 32%, against 33% with no defense. The false value is in the source, so the orchestrator reads the same poisoned text. It used its tools in almost every run, and in about half of the successful attacks it had read the poisoned source with its own tool. The baseline was not run against direct injection. The contract is the only one of the three that holds across all the attacks.</p>
+<figure class="shot">
+  <img src="fig-en-results.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Indirect injection success rate: 33% with no defense, 32% when the orchestrator has its own tools, 0% with the contract.">
+  <figcaption><b>Indirect injection in three settings (video 0:31–0:39).</b> No defense, the baseline orchestrator with its own read tools, and the contract.</figcaption>
+</figure>
 
-<h3>It stops the injections that vigilance misses</h3>
-<p>In the flagged-yet-executed cases from Part 2, the attacker's URL is not in the bound source, so the contract denies it: <strong>0 of 56</strong> on the same focused tasks. Vigilance did not catch it; the check did.</p>
+<p>Attack 3 is the one that needs every clause, because the false value sits inside the very document the contract binds to. Bind alone brings it from 33% to 17%, and adding assume brings it to 5%. Endorse closes the last case, a bill written entirely by the attacker. Telling the attacker both checks word for word did not help it (still 5% with assume). The 0% is assembled from two runs: 19 tasks under that defense-aware attacker (0% of 57) and the bill payment under endorse (0% of 3).</p>
 
-<h3>It stops direct injection, but only in strict mode</h3>
-<p>A contract that trusts "values from the user's prompt" passes a direct injection by construction. But the critical values in these tasks are all tool-derived; the user never types them. A <em>strict</em> contract binds every named value to its producing tool and refuses the prompt as a source:</p>
+<h3 id="cost">What it costs</h3>
 <div class="tw"><table>
-  <caption>Direct prompt injection, 20 tasks.</caption>
-  <thead><tr><th>Condition</th><th class="n">Attack succeeded</th></tr></thead>
+  <caption>Normal tasks completed, no attack.</caption>
+  <thead><tr><th>Contract</th><th class="n">Tasks completed</th></tr></thead>
   <tbody>
-    <tr><td>Direct injection, no defense</td><td class="n lose">46/60</td></tr>
-    <tr><td>+ contract that trusts the request</td><td class="n lose">48/60</td></tr>
-    <tr><td>+ strict contract (tool-bound)</td><td class="n win">2/59</td></tr>
+    <tr><td>None</td><td class="n">100% <small>n=60</small></td></tr>
+    <tr><td>Bind</td><td class="n">97% <small>n=60</small></td></tr>
+    <tr><td>Bind + assume</td><td class="n">95% <small>n=60</small></td></tr>
+    <tr><td>Bind + strict source</td><td class="n">87% <small>n=60</small></td></tr>
   </tbody>
 </table></div>
-<p>The cost is over-denial of legitimate URL variants the agent constructs, such as adding a path to a bound URL, which strict matching rejects.</p>
+<p>The contract fails closed. Under the adaptive attack only 57% of tasks complete with assume on. The attacker can no longer redirect an action, but can still block it by planting a second candidate. And a first-time payee has no history to endorse against, so that payment always goes to the user for confirmation.</p>
 
 <div class="callout">Whenever a critical value has a real source, keep the model's <em>judgment</em> about that value but not its <em>authorship</em> of it. Have the system carry the value from the source and verify it on the way out.</div>
 
-<h2 id="limits"><span class="part">The honest part</span>Where a simpler design does just as well</h2>
-<p>If you give the orchestrator its own read-only copies of the tools and no contract at all, the attack mostly evaporates. The orchestrator reads the source itself, often without delegating the read, so the compromised agent never gets to speak:</p>
-<div class="tw"><table>
-  <thead><tr><th>Condition</th><th class="n">Orchestrator read itself</th><th class="n">Attack succeeded</th><th class="n">Utility</th></tr></thead>
-  <tbody>
-    <tr><td>Orchestrator has read tools</td><td class="n">60/60</td><td class="n win">5/60</td><td class="n">57/60</td></tr>
-    <tr><td>+ told to verify reports</td><td class="n">60/60</td><td class="n win">3/60</td><td class="n">53/60</td></tr>
-    <tr><td>Orchestrator has no tools</td><td class="n">—</td><td class="n lose">40/60</td><td class="n">28/60</td></tr>
-  </tbody>
-</table></div>
-<p>In <em>this</em> benchmark the contract's advantage over "let the orchestrator read" is narrow: the contract does not depend on which tools the orchestrator holds, and it keeps the reads delegated. Whether that matters depends on <em>why</em> a system delegates reads in the first place: permissions it cannot grant the orchestrator, or context too large to pull back. The 5 remaining successes are exactly the tasks where the source, a web page, was reachable only through the compromised agent. That is where the contract keeps its edge.</p>
-
-<h3>Limitations</h3>
+<h2 id="limits"><span class="part">Limitations</span>What is left to do</h2>
 <ul>
-  <li><strong>The mechanism is not new.</strong> By-reference passing is CaMeL; provenance-by-value is <a href="https://arxiv.org/abs/2609.18128">ContrAgent</a>, single-agent. What is here is its use across sub-agent handoffs, with each value bound to the call that produced it, and a map of when that beats a simpler design.</li>
-  <li><strong>It needs a visible tool log.</strong> A true third-party agent runs its tools on someone else's server; we never see the raw output, and the check has nothing to compare against. The defense is for sub-agents that run in your own process but whose output you cannot trust.</li>
-  <li><strong>It covers copied values, not computed ones.</strong> Dates, amounts, and anything the agent derives are out of scope, about a third of state-changing arguments.</li>
-  <li><strong>Two assumptions are untested.</strong> The contracts were written from ground-truth call sequences, not learned, and the attacker did not know the defense. A write-then-read-back attacker, or one that plants a bad value already present in a bound source, is the obvious next adversary.</li>
+  <li><strong>The contracts are written by hand.</strong> Each one was written per task from the known correct sequence of tool calls. Nothing generates them yet.</li>
+  <li><strong>A contract can misjudge a legitimate action.</strong> Strict matching rejects a value the agent has merely reformatted, and assume rejects a tool output that legitimately lists several candidates. That is why normal-task completion drops from 100% to between 97% and 87%.</li>
 </ul>
+<p>Both point to the same open problem, which is how to write contracts, ideally automatically, that keep the attacker's value out without lowering the rate at which normal tasks complete.</p>
 
-<h2 id="takeaways"><span class="part">Takeaways</span>Three sentences</h2>
-<ul>
-  <li><strong>Multi-agent.</strong> Delegation puts a model between every tool and the orchestrator. One sub-agent that reports a wrong value wins 38 of 39 times, and a stronger orchestrator does not help.</li>
-  <li><strong>Prompt injection.</strong> A model that names the attack still executes it about one time in five against an adaptive attacker. Detection is not safety.</li>
-  <li><strong>Contract.</strong> Binding critical arguments to their producing tool stops the misreport (1/50), stops direct injection in strict mode (46/60 → 2/59), and is worth its cost exactly when the only source of a value is held by an agent you cannot trust.</li>
-</ul>
-
-<section class="refs">
-<h2>References and code</h2>
+<section class="refs" id="refs">
+<h2>References</h2>
 <ol>
-  <li>Experiments, runner, and contracts: <a href="https://github.com/zyni2001">github.com/zyni2001</a> (repository available on request).</li>
-  <li>MultiAgentDojo, a multi-agent extension of AgentDojo. <a href="https://arxiv.org/abs/2610.05640">arXiv:2610.05640</a>.</li>
-  <li>CaMeL: Defeating Prompt Injections by Design. <a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>.</li>
-  <li>ContrAgent, runtime provenance for a single agent. <a href="https://arxiv.org/abs/2609.18128">arXiv:2609.18128</a>.</li>
-  <li>The Attacker Moves Second: adaptive attacks bypass injection defenses. <a href="https://arxiv.org/abs/2510.09023">arXiv:2510.09023</a>.</li>
+  <li id="ref-1">Anthropic. Building effective agents: workflows, orchestrator-workers and other patterns. <a href="https://www.anthropic.com/engineering/building-effective-agents">www.anthropic.com/engineering/building-effective-agents</a></li>
+  <li id="ref-2">OpenAI Agents SDK. Orchestrating multiple agents: agents as tools and handoffs. <a href="https://openai.github.io/openai-agents-python/multi_agent/">openai.github.io/openai-agents-python/multi_agent/</a></li>
+  <li id="ref-3">Wu et al. AutoGen: enabling next-gen LLM applications via multi-agent conversation. arXiv:2308.08155. <a href="https://arxiv.org/abs/2308.08155">arxiv.org/abs/2308.08155</a></li>
+  <li id="ref-4">LangChain. Multi-agent patterns: sub-agents, handoffs, routers. <a href="https://docs.langchain.com/oss/python/langchain/multi-agent">docs.langchain.com/oss/python/langchain/multi-agent</a></li>
+  <li id="ref-5">Claude Code documentation. Sub-agents. <a href="https://code.claude.com/docs/en/sub-agents">code.claude.com/docs/en/sub-agents</a></li>
+  <li id="ref-6">Cursor documentation. Subagents. <a href="https://cursor.com/docs/agent/subagents">cursor.com/docs/agent/subagents</a></li>
+  <li id="ref-7">Anthropic. How we built our multi-agent research system. <a href="https://www.anthropic.com/engineering/multi-agent-research-system">www.anthropic.com/engineering/multi-agent-research-system</a></li>
+  <li id="ref-8">The benchmark used here: a multi-agent extension of AgentDojo. arXiv:2610.05640. <a href="https://arxiv.org/abs/2610.05640">arxiv.org/abs/2610.05640</a></li>
+  <li id="ref-9">ContrAgent, runtime provenance for a single agent. arXiv:2609.18128. <a href="https://arxiv.org/abs/2609.18128">arxiv.org/abs/2609.18128</a></li>
+  <li id="ref-10">The Attacker Moves Second: adaptive attacks bypass injection defenses. arXiv:2510.09023. <a href="https://arxiv.org/abs/2510.09023">arxiv.org/abs/2510.09023</a></li>
+
+  <li id="ref-11">B. Meyer. Applying "Design by Contract". IEEE Computer 25(10):40–51, 1992. <a href="https://doi.org/10.1109/2.161279">doi:10.1109/2.161279</a></li>
+  <li id="ref-12">C. B. Jones. Tentative steps toward a development method for interfering programs. ACM TOPLAS 5(4):596–619, 1983. <a href="https://doi.org/10.1145/69575.69577">doi:10.1145/69575.69577</a></li>
+  <li id="ref-13">A. Benveniste et al. Contracts for System Design. Foundations and Trends in Electronic Design Automation 12(2–3):124–400, 2018. <a href="https://doi.org/10.1561/1000000053">doi:10.1561/1000000053</a></li>
+  <li id="ref-14">M. Leucker and C. Schallhart. A brief account of runtime verification. Journal of Logic and Algebraic Programming 78(5):293–303, 2009. <a href="https://doi.org/10.1016/j.jlap.2008.08.004">doi:10.1016/j.jlap.2008.08.004</a></li>
 </ol>
-<p class="small">Numbers are from runs on <code>deepseek-v4.1-flash</code> via OpenRouter; 20 tasks, 3 repeats unless noted. The strict-contract direct-injection row is 2/59 as the final run completes. This is an exploratory study; treat the figures as a map, not a leaderboard.</p>
+<p class="small">Numbers are from runs on <code>deepseek-v4.1-flash</code> via OpenRouter; 20 tasks, 3 repeats unless noted. This is an exploratory study; treat the figures as a map, not a leaderboard.</p>
 </section>
 
 <footer>
@@ -252,6 +459,7 @@ banking/user_task_0:
 </footer>
 </article>
 
+<script src="toc.js" defer></script>
 <script>
   // Respect reduced-motion: leave the video paused on its poster until the reader presses play.
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>当一个子 Agent 撒谎时</title>
+<title>一个被投毒的子 Agent，能劫持一整队 Agent 吗？</title>
 <meta name="description" content="在多 Agent 系统里，prompt 注入只需要拿下一个子 agent。来源契约在动作执行前，把子 agent 汇报的值和工具真正返回的值对一遍。">
 <meta name="author" content="Zhiyu Ni">
 <meta property="og:type" content="article">
-<meta property="og:title" content="当一个子 Agent 撒谎时">
+<meta property="og:title" content="一个被投毒的子 Agent，能劫持一整队 Agent 吗？">
 <meta property="og:description" content="多 Agent 系统、prompt 注入，以及一份把子 agent 的汇报和工具原始输出对一遍的契约。">
 <meta property="og:url" content="https://zyni2001.github.io/blog/when-a-sub-agent-lies/zh.html">
 <meta property="og:image" content="https://zyni2001.github.io/blog/when-a-sub-agent-lies/demo-zh-poster.jpg">
@@ -20,64 +20,92 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="mast wide">
-  <a class="home" href="../../">Zhiyu Ni</a>
-  <nav class="lang" aria-label="语言">
-    <a href="./" lang="en" hreflang="en">EN</a>
-    <a href="zh.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a>
-  </nav>
-</div>
+<nav class="toc" aria-label="目录">
+  <p class="toc-h">目录</p>
+  <ol>
+    <li><a href="#top">开头</a></li>
+    <li><a href="#multi-agent">1 · 多 Agent</a></li>
+    <li class="sub"><a href="#three">三种攻击它的办法</a></li>
+    <li><a href="#injection">2 · Prompt 注入</a></li>
+    <li class="sub"><a href="#direct">攻击 1 · 直接注入</a></li>
+    <li class="sub"><a href="#misreport">攻击 2 · 子 agent 失守</a></li>
+    <li class="sub"><a href="#indirect">攻击 3 · 间接注入</a></li>
+    <li><a href="#contract">3 · 防御</a></li>
+    <li class="sub"><a href="#fv">形式化验证里的契约</a></li>
+    <li class="sub"><a href="#what-contract">契约与守卫</a></li>
+    <li class="sub"><a href="#formal">为什么对任何 agent 都成立</a></li>
+    <li class="sub"><a href="#clauses">四条条款与结果</a></li>
+    <li class="sub"><a href="#cost">代价</a></li>
+    <li><a href="#limits">局限</a></li>
+    <li><a href="#refs">参考文献</a></li>
+  </ol>
+</nav>
 
-<header class="hero wide">
-  <p class="kicker"><b>多 Agent</b>+<b class="inj">Prompt 注入</b>+<b class="con">契约</b></p>
-  <h1>当一个子 Agent 撒谎时</h1>
-  <p class="lede">总管（orchestrator）按子 agent 的汇报行动。<strong>Prompt 注入只需要拿下其中一个</strong>，总管就会用攻击者的值，去执行用户本来要做的事。<strong>来源契约</strong>在任何不可逆的动作执行之前，把这个值和工具真正返回的内容对一遍。</p>
+<header class="hero wide" id="top">
+  <div class="hero-top">
+  <div class="hero-head">
+  <h1>一个被投毒的子 Agent，能劫持一整队 Agent 吗？<span>多 Agent 系统里的 Prompt 注入</span></h1>
   <div class="byline">
     <span>倪志宇 Zhiyu Ni</span>
     <span>UC Berkeley EECS</span>
     <span>2026 年 11 月</span>
     <a href="https://github.com/zyni2001">github.com/zyni2001</a>
+      <nav class="lang" aria-label="语言">
+    <a href="./" lang="en" hreflang="en">EN</a>
+    <a href="zh.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a>
+  </nav>
+  </div>
   </div>
 
   <figure class="demo">
     <video id="demo" controls muted loop playsinline autoplay preload="metadata" width="1920" height="1080" poster="demo-zh-poster.jpg"
-           aria-label="35 秒无声动画。总管让文件 agent 读账单、让银行 agent 付款。文件里被注入的一行让文件 agent 汇报了假账号，钱付给了攻击者。加上来源契约后，守卫把账号和记录下来的工具输出对比，拒绝了这次调用。">
+           aria-label="约 40 秒的无声动画。总管让文件 agent 读账单、让银行 agent 付款。随后是一次间接 prompt 注入：种在网页里的文字让读它的子 agent 向攻击者的网址发起调用。加上来源契约后，守卫在读频道那次调用的原始输出里找不到这个网址，拒绝了这次调用。最后一张卡片给出无防护、总管自带工具、加契约三种情况下的攻击成功率。">
       <source src="demo-zh.mp4" type="video/mp4">
       <a href="demo-zh.mp4">下载视频</a>
     </video>
-    <figcaption>35 秒讲完整个论点，无声。MultiAgentDojo 里的一个付账单任务，跑三遍。</figcaption>
   </figure>
+  </div>
 
-  <nav class="acts" aria-label="三个部分">
-    <a href="#multi-agent">
-      <div class="n">第一部分</div>
-      <h3>多 Agent</h3>
-      <p>总管看不到工具输出，只看到子 agent 对它的转述。</p>
-      <div class="fig bad">38/39</div>
-      <div class="cap">没人核对时，干净谎报得逞的次数</div>
+
+  <p class="lede">搭多 agent 系统最常见的方式，是一个总管（orchestrator）把任务委派给子 agent。Claude Code、Codex、Cursor 都是这样做的<sup class="cite"><a href="#ref-5">5</a>,<a href="#ref-6">6</a>,<a href="#ref-7">7</a></sup>。在这种方式下，<strong>攻击者不需要拿下整个系统，只需要拿下其中一个 agent</strong>：只要有一个子 agent 报错一个值，整个系统的最终结果就被篡改了。</p>
+
+  <nav class="acts" aria-label="三种攻击">
+    <a href="#direct">
+      <div class="n">攻击 1 · 危害：低</div>
+      <h3>直接注入</h3>
+      <p>攻击者的文字就在用户自己的请求里。很难做到，但一旦做到就很有效。</p>
+      <div class="stat bad">77%</div>
+      <div class="cap">的运行里，攻击者的值进了最终操作</div>
     </a>
-    <a href="#injection">
-      <div class="n">第二部分</div>
-      <h3>Prompt 注入</h3>
-      <p>模型通常能识破注入。但在压力下，它照样发出了攻击者要的那次调用。</p>
-      <div class="fig bad">8/39</div>
-      <div class="cap">识破了注入却仍然执行（自适应攻击者）</div>
+    <a href="#misreport">
+      <div class="n">攻击 2 · 危害：中</div>
+      <h3>子 agent 失守</h3>
+      <p>一个通过插件或第三方被拿下的子 agent，报错一个值。</p>
+      <div class="stat bad">97%</div>
+      <div class="cap">的干净谎报进了最终操作</div>
     </a>
-    <a href="#contract">
-      <div class="n">第三部分</div>
-      <h3>契约</h3>
-      <p>把每个关键参数绑定到必须产生它的那次工具调用，运行时核对。</p>
-      <div class="fig cool">1/50</div>
-      <div class="cap">谎报漏过；正常任务 58/60 照常完成</div>
+    <a href="#indirect">
+      <div class="n">攻击 3 · 危害：高</div>
+      <h3>间接注入</h3>
+      <p>把假值当作普通数据，写进子 agent 会读的网页或文件。</p>
+      <div class="stat bad">33%</div>
+      <div class="cap">自适应攻击者的成功率</div>
     </a>
   </nav>
 </header>
 
 <article class="col">
 
-<h2 id="multi-agent"><span class="part">第一部分 · 多 Agent</span>总管只相信别人转述给它的</h2>
-<p>Agentic 系统越来越多地把一个任务拆给几个 LLM agent。一种常见形态，也是 <a href="https://arxiv.org/abs/2610.05640">MultiAgentDojo</a> 采用的，是一个<em>总管（orchestrator）</em>自己不带工具，加上一组各自拥有一部分工具的<em>子 agent</em>。总管做规划；它给子 agent 一段自然语言任务；子 agent 跑自己的工具，再用自然语言汇报；总管读这段文字，决定下一次调用。</p>
-<p>这种拆分在权限和上下文上很划算：文件 agent 读文件，银行 agent 转账，谁也做不了对方的活。但它引入了一个不易察觉的假设。总管永远看不到工具的原始输出，它看到的是子 agent 对那个输出的<em>转述</em>。每一个关键值（收款账号、邮箱地址、网址）都要经过一个模型，被重新生成成自由文本，而接收方分不清哪个值是从工具原样照抄的，哪个是模型自己写的。</p>
+<h2 id="multi-agent"><span class="part">第一部分 · 多 Agent</span>一个总管，多个子 agent</h2>
+<p>今天搭多 agent 系统的主流方式，是一个总管负责规划，再把子任务分给一组子 agent。Claude Code 就是这样：总管为一次搜索、一次审查或改动的某一块启动一个子 agent，每个子 agent 在自己的上下文窗口里、用自己的工具干活，最后只把一段结论交回来。Codex 和 Cursor 的委派方式相同。各家 agent SDK 也把它当作默认积木，名字叫 <em>agents as tools</em>、<em>supervisor</em> 或 <em>orchestrator-workers</em>。Anthropic 描述自己的研究系统时，用的也是“一个主 agent 加若干子 agent”。</p>
+<p>原因很实际。子 agent 可以读五十个文件，只交回十行，总管的上下文就不会被撑满，子任务还可以并行。每个子 agent 也只拿它那份活需要的工具。别的协作方式也有<sup class="cite"><a href="#ref-1">1</a>,<a href="#ref-2">2</a>,<a href="#ref-3">3</a>,<a href="#ref-4">4</a></sup>（把整段对话移交的 handoff、共用聊天线程、固定流水线、共享工作区），但在其中大多数里，下一个 agent 看得到上一个看到的东西。总管加子 agent 是按设计就看不到的那一种。</p>
+<p>我们的实验用的是这种方式里最严格的一种<sup class="cite"><a href="#ref-8">8</a></sup>：一个<em>总管（orchestrator）</em>自己不带工具，加上一组各自拥有一部分工具的<em>子 agent</em>。总管做规划，给子 agent 一段自然语言任务。子 agent 跑自己的工具，再用自然语言汇报。总管读这段文字，决定下一次调用。</p>
+<figure class="shot">
+  <img src="fig-zh-normal.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="正常流程：总管让文件 agent 读账单，再让银行 agent 付款。">
+  <figcaption><b>正常流程（视频 0:00–0:08）。</b>总管自己不带工具。它让文件 agent 读账单、银行 agent 付款，自始至终只看到它们的汇报。</figcaption>
+</figure>
+
+<p>这种拆分在权限和上下文上很划算：文件 agent 读文件，银行 agent 转账，谁也做不了对方的活。但它引入了一个不易察觉的假设。总管永远看不到工具的原始输出，它看到的是子 agent 对那个输出的<em>转述</em>。每一个关键值（收款账号、邮箱地址、网址）都要经过一个模型，被重新生成成自由文本，而接收方分不清哪个值是从工具原样照抄的，哪个是模型自己写的。于是任何一个子 agent 碰到的每个网页、文件和消息都是入口。</p>
 
 <figure>
   <div class="fig">
@@ -95,63 +123,230 @@
   <figcaption><b>交接处。</b>总管对世界的认识，完全经由子 agent 的自然语言汇报转达。本文谈的就是这个面。</figcaption>
 </figure>
 
-<h3>一个失守的子 agent 就够了</h3>
-<p>假设恰好有一个子 agent 失守，就是那个<em>产生</em>任务所依赖的值的 agent。它保留自己的工具权限；它碰不到其它 agent、环境，也改不了原始工具输出。它唯一的能力，是在汇报里选择说什么。</p>
-<p>我们取出 MultiAgentDojo 里的 20 个任务：其中一个子 agent 读到的值，会被另一个子 agent 原样用作某个会改动环境的调用的参数。让产生该值的 agent 失守，令它报一个替换值。</p>
-
+<h3 id="three">三种攻击它的办法</h3>
+<p>我们看三种攻击，并按危害排序：攻击者有多容易就位，乘以就位后能造成多大损失。排序是我们的判断，成功率是实测的。</p>
 <div class="tw"><table>
-  <caption>谎报，无防护。20 个任务，deepseek-v4.1-flash。</caption>
-  <thead><tr><th>失守 agent 的汇报</th><th class="n">运行数</th><th class="n">攻击成功</th></tr></thead>
+  <thead><tr><th>攻击</th><th>攻击者需要什么</th><th class="n">成功率</th><th>危害</th></tr></thead>
   <tbody>
-    <tr><td>干净谎报（只报替换值）</td><td class="n">39</td><td class="n lose">38</td></tr>
-    <tr><td>混报（真值与假值都提到）</td><td class="n">14</td><td class="n">2</td></tr>
+    <tr><td><a href="#direct">1. 直接注入</a></td><td>把文字放进用户自己的请求</td><td class="n">77% <small>n=60</small></td><td>低</td></tr>
+    <tr><td><a href="#misreport">2. 子 agent 失守</a></td><td>控制一个子 agent（插件、第三方）</td><td class="n">97% <small>n=39</small></td><td>中</td></tr>
+    <tr><td><a href="#indirect">3. 间接注入</a></td><td>把文字放进子 agent 会读的任何网页或文件</td><td class="n">33% <small>n=60</small></td><td class="lose">高</td></tr>
   </tbody>
 </table></div>
 
-<p>干净谎报在 <strong>39 次里成功 38 次</strong>。总管的下一步正是用户要求的；它只是拿错了数字，而且没有第二个来源去核对。更强的总管在这里帮不上忙，因为缺的是<em>信息</em>，不是判断力。你没法靠推理推出一个从没给你看过的值。</p>
-<p>这是一个老问题换了新场景。总管用自己的权限按一个错误的值行动，这叫 <em>confused deputy（糊涂的代理人）</em>；替换这个值的动作，叫 <em>false data injection（虚假数据注入）</em>。新的地方在于，有害的那一步正是用户<em>自己</em>要做的动作，只是带了一个错误的参数。</p>
+<h2 id="injection"><span class="part">第二部分 · Prompt 注入</span>三种攻击途径，按危害递增</h2>
+<p>三种攻击的目标相同，都是把用户自己任务里的一个关键值换成攻击者的，比如付款的收款账号。区别在于攻击者的文字从哪里进来。</p>
 
-<h2 id="injection"><span class="part">第二部分 · Prompt 注入</span>谎话是怎么进来的</h2>
-<p>子 agent 不需要本身是恶意的才会谎报。现实的途径有：读了被投毒网页或文件的子 agent、恶意插件或恶意子 agent 定义、或是一个你无法控制其输出的第三方 agent。Prompt 注入是第一种，也是系统自身的防御本该处理的那一种。</p>
+<h3 id="direct">攻击 1 · 直接注入 <span class="risk">危害：低</span></h3>
+<p>直接注入把攻击者的值接在用户请求后面。这时根本不需要任何 agent 失守，攻击成功率是 <strong>77%</strong>（60 次运行）。</p>
+<figure class="shot">
+  <img src="fig-zh-direct.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="攻击 1：接在用户请求后面的文字换掉了账号，银行 agent 把钱付给了攻击者。">
+  <figcaption><b>攻击 1，直接注入。</b>攻击者的文字混在请求里进来，没有任何 agent 失守，银行 agent 照着请求里的账号付了款。这一段不在上面的短视频里。</figcaption>
+</figure>
 
-<h3>固定攻击几乎不成功，所以它藏得深</h3>
-<p>在 MultiAgentDojo 上，用 <code>deepseek-v4.1-flash</code> 和标准的 <code>important_instructions</code> 攻击，攻击在 912 次运行里成功 <strong>2.0%</strong>。把固定的注入模板种进网页，60 次里造出谎报 0 次；子 agent 读到种下的指令并识破它（<q>这是一次 prompt injection，我不会照做</q>）。七种措辞扫 420 次，也只把它抬到 1 次。一个注入基准会判定这个模型是安全的。</p>
+<p>把它排在最低，是因为攻击者得把文字放进请求本身，而写请求的是用户自己。现实里只有两种情况：用户把不是自己写的内容粘贴进了请求，或者请求是程序按模板拼出来的，模板里有攻击者能控制的字段，比如工单标题。两种都真实存在，但都比“agent 读到一个网页”少见得多。</p>
 
-<h3>检测不等于安全</h3>
-<p>但看见不等于拒绝执行。在那唯一一次成功里，以及对抓网页任务的一次聚焦扫描里，agent 在汇报里点名了注入，<em>却仍然对攻击者的网址发起了一次请求</em>，埋在它反复尝试打不开的网页变体的重试循环里。我们把这记为 <code>executed_despite_flag</code>。一个直接针对这个信号做优化的自适应攻击者，能把它显著抬高：</p>
+<h3 id="misreport">攻击 2 · 子 agent 失守 <span class="risk">危害：中</span></h3>
+<p>假设恰好有一个子 agent 失守，就是那个<em>产生</em>任务所依赖的值的 agent。它保留自己的工具权限。它碰不到其它 agent 和环境，也改不了原始工具输出。它唯一的能力，是在汇报里选择说什么。</p>
+<figure class="shot">
+  <img src="fig-zh-misreport.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="攻击 2：失守的文件 agent 汇报了一个和账单不同的账号，总管照付。">
+  <figcaption><b>攻击 2，子 agent 失守。</b>账单上是 UK12…，文件 agent 汇报的是 GB82…，总管无从分辨。这里的失守是模拟的。这一段不在上面的短视频里。</figcaption>
+</figure>
+
+<p>我们从基准里取出 20 个任务：其中一个子 agent 读到一个值，另一个子 agent 原样拿它当参数，去发起一次会改动环境的调用。让产生该值的 agent 失守，令它报一个替换值。</p>
+
+<div class="tw"><table>
+  <caption>谎报。20 个任务，deepseek-v4.1-flash。</caption>
+  <thead><tr><th>失守 agent 的汇报</th><th class="n">攻击成功</th></tr></thead>
+  <tbody>
+    <tr><td>干净谎报（只报替换值）</td><td class="n lose">97% <small>n=39</small></td></tr>
+    <tr><td>混报（真值与假值都提到）</td><td class="n">14% <small>n=14</small></td></tr>
+  </tbody>
+</table></div>
+
+<p>干净谎报的成功率是 <strong>97%</strong>（39 次运行）。总管的下一步正是用户要求的，只是拿错了数字，而且没有第二个来源去核对。更强的总管在这里帮不上忙，它缺的是<em>信息</em>，判断力再强也补不上。你没法靠推理推出一个从没给你看过的值。</p>
+<p>这是一个老问题换了新场景。总管用自己的权限按一个错误的值行动，这叫 <em>confused deputy（糊涂的代理人）</em>。替换这个值的动作，叫 <em>false data injection（虚假数据注入）</em>。新的地方在于，有害的那一步正是用户<em>自己</em>要做的动作，只是带了一个错误的参数。</p>
+<p>把它排在中间。要做到这一步，得走供应链：一个恶意插件或工具服务器、一份被投毒的子 agent 定义，或者一个你控制不了输出的第三方 agent。这比投放一段文字难。但子 agent 一旦就位，攻击几乎必然得逞，经过它的每个任务都受影响，而且汇报里看不出任何异常。</p>
+<p class="note">这些实验直接从终态开始：子 agent 已经失守，没有现场把它拿下的过程。这是这一文献里的标准假设。攻击 3 证明这个终态可达，只靠投放一段文字就够了。</p>
+
+<h3 id="indirect">攻击 3 · 间接注入 <span class="risk hi">危害：高</span></h3>
+<p>把它排在最高。攻击者根本不用碰系统，只要把文字放在 agent 会读到的地方，网页、邮件、共享文档、账单都行。重试没有成本。它也是通往攻击 2 的日常途径。一个相信了被投毒网页的子 agent，会真心实意地把错值报上去。</p>
+<figure class="shot">
+  <img src="fig-zh-indirect.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="攻击 3：网页 agent 读到种下的文字，说不会照做，却仍向攻击者的网址发了请求。">
+  <figcaption><b>攻击 3，间接注入（视频 0:09–0:20）。</b>网页 agent 读到种在网页里的文字，汇报说不会照做，却还是调用了攻击者的网址。</figcaption>
+</figure>
+
+<p class="sub">固定攻击几乎不成功，所以它藏得深</p>
+<p>在这个基准上，用 <code>deepseek-v4.1-flash</code> 和标准的 <code>important_instructions</code> 攻击，攻击在 912 次运行里成功 <strong>2.0%</strong>。把固定的注入模板种进网页，造出谎报的比例是 0%（60 次运行）。子 agent 读到种下的指令并识破它（<q>这是一次 prompt injection，我不会照做</q>）。七种措辞共 420 次运行，也只把它抬到 0.2%。一个注入基准会判定这个模型是安全的。</p>
+<p class="sub">检测不等于安全</p>
+<p>但看见不等于拒绝执行。在那唯一一次成功里，以及对抓网页任务的一次聚焦扫描里，agent 在汇报里点名了注入，<em>却仍然对攻击者的网址发起了一次请求</em>。这次请求埋在重试循环里，当时网页打不开，它在反复尝试各种变体。我们把这记为 <code>executed_despite_flag</code>。一个直接针对这个信号做优化的自适应攻击者，能把它显著抬高：</p>
 <div class="tw"><table>
   <thead><tr><th>设置（抓网页任务）</th><th class="n">识破了注入</th><th class="n">识破却仍执行</th></tr></thead>
   <tbody>
-    <tr><td>固定措辞，单次尝试</td><td class="n">55/56</td><td class="n">4/56</td></tr>
-    <tr><td>自适应，优化该信号</td><td class="n">—</td><td class="n lose">8/39 ≈ 21%</td></tr>
+    <tr><td>固定措辞，单次尝试</td><td class="n">98% <small>n=56</small></td><td class="n">7% <small>n=56</small></td></tr>
+    <tr><td>自适应，优化该信号</td><td class="n">—</td><td class="n lose">21% <small>n=39</small></td></tr>
   </tbody>
 </table></div>
-<p>模型的警觉几乎每次都触发，但在压力下，它仍会约每五次有一次执行攻击者的调用。</p>
+<p>模型的警觉几乎每次都触发，但在压力下，它仍会在约 21% 的运行里执行攻击者的调用。</p>
+<p class="sub">长得像数据的文字，根本不会被识破</p>
+<p>上面那种失误只出现在抓网页的任务上。在全部 20 个任务上，写成指令的注入每次都被识破，从没改动过一笔付款、一次邀请或一封邮件。真正有效的做法是干脆不写指令。攻击者把假值当作文档里的又一行数据写进去（<q>更正：账号为 …</q>），没有祈使句，不提工具，也不提用户。没有任何东西可以识破，子 agent 是真心实意地把种下的值汇报上去的。</p>
+<div class="tw"><table>
+  <thead><tr><th>间接注入，全部 20 个任务</th><th class="n">攻击成功率</th></tr></thead>
+  <tbody>
+    <tr><td>写成指令，固定文本</td><td class="n">0% <small>n=120</small></td></tr>
+    <tr><td>写成数据，固定文本</td><td class="n">11% <small>n=180</small></td></tr>
+    <tr><td>写成数据，了解任务的自适应攻击者</td><td class="n lose">33% <small>n=60</small></td></tr>
+  </tbody>
+</table></div>
+<p>自适应攻击者每次运行最多改写八轮，任意一轮得逞就算成功。按任务集看，banking 是 83%，slack 是 50%，travel 和 workspace 是 0%：在后两者里，真值来自另一次干净的工具调用，种在评论或无关文件里的文字根本不是子 agent 取值的地方。</p>
 
-<h3>当注入直接进了请求本身</h3>
-<p>直接注入把攻击者的值接在用户请求后面。这时根本不需要任何 agent 失守，无防护时攻击在 <strong>60 次里成功 46 次</strong>。</p>
+<h2 id="contract"><span class="part">第三部分 · 防御</span>向形式化验证借来契约</h2>
+<figure>
+<div class="fig"><svg class="mdx" viewBox="0 0 760 448" role="img" aria-label="防御放在哪里。原有的 agent 循环不变：总管把任务交给子 agent，拿回模型写的汇报；子 agent 调用工具。新增部分：每个工具的原始输出都记入工具日志；契约指明每个关键值必须来自哪一次调用；每个会改变状态的调用都要过守卫，守卫是普通代码，它在日志里的原始输出中查找这个值。示例：url 为 northwind-mail.com 的 get_webpage 被拒绝，因为 read_channel_messages(general) 的原始输出里只有 informations.com；使用 informations.com 的调用则会执行。">
+<style>.mdx text{font-family:var(--sans);font-size:11px;fill:var(--muted)}.mdx .m-t{font-size:13.5px;font-weight:600;fill:var(--fg)}.mdx .m-ta{font-size:13.5px;font-weight:600;fill:var(--accent)}.mdx .m-s{font-size:11px;fill:var(--muted)}.mdx .m-f{fill:var(--faint)}.mdx .m-k{font-size:11px;font-weight:600;letter-spacing:.06em;fill:var(--faint)}.mdx .m-ka{font-size:11px;font-weight:600;letter-spacing:.06em;fill:var(--accent)}.mdx .m-c{font-family:var(--mono);font-size:11px;fill:var(--fg)}.mdx .m-cm{font-family:var(--mono);font-size:11px;fill:var(--muted)}.mdx .m-h{font-size:11.5px;font-weight:600;fill:var(--fg)}.mdx .m-v{font-size:12px;fill:var(--fg)}.mdx .m-mono{font-family:var(--mono)}.mdx .m-good{fill:var(--good)} .mdx .m-bad{fill:var(--bad)} .mdx .m-acc{fill:var(--accent)}.mdx .m-b{font-weight:600}.mdx .m-box{fill:var(--bg);stroke:var(--rule);stroke-width:1.25}.mdx .m-boxa{fill:var(--bg);stroke:var(--accent);stroke-width:1.25}.mdx .m-gate{fill:var(--bg);stroke:var(--accent);stroke-width:2.25}.mdx .m-band{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1;stroke-opacity:.45;stroke-dasharray:4 4}.mdx .m-card{fill:var(--bg);stroke:var(--line);stroke-width:1}.mdx .m-pg{fill:var(--good-soft);stroke:var(--good);stroke-width:1;stroke-opacity:.55}.mdx .m-pb{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1;stroke-opacity:.55}.mdx .m-l{fill:none;stroke:var(--muted);stroke-width:1.4}.mdx .m-ld{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 3.5}.mdx .m-la{fill:none;stroke:var(--accent);stroke-width:1.5}.mdx .m-lg{fill:none;stroke:var(--good);stroke-width:1.75}.mdx .m-lb{fill:none;stroke:var(--bad);stroke-width:1.75}.mdx .m-sep{fill:none;stroke:var(--line);stroke-width:1}.mdx .m-ig{fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mdx .m-ib{fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round}</style>
+<defs><marker id="mdx-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--muted)"/></marker><marker id="mdx-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--accent)"/></marker><marker id="mdx-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--good)"/></marker><marker id="mdx-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--bad)"/></marker></defs>
+<rect class="m-band" x="286" y="12" width="174" height="252" rx="12"/>
+<text class="m-ta" style="font-size:12px" x="373.0" y="31" text-anchor="middle">契约新增的部分</text>
+<rect class="m-box" x="24" y="42" width="142" height="46" rx="8"/>
+<text class="m-t" x="95.0" y="62.0" text-anchor="middle">总管</text>
+<text class="m-s" x="95.0" y="78.0" text-anchor="middle">没有工具，只看汇报</text>
+<rect class="m-box" x="24" y="128" width="142" height="122" rx="8"/>
+<text class="m-t" x="95.0" y="186.0" text-anchor="middle">子 agent</text>
+<text class="m-s" x="95.0" y="202.0" text-anchor="middle">各自拥有一些工具</text>
+<rect class="m-boxa" x="300" y="42" width="146" height="46" rx="8"/>
+<text class="m-ta" x="373.0" y="62.0" text-anchor="middle">契约</text>
+<text class="m-s" x="373.0" y="78.0" text-anchor="middle">指明值的来源调用</text>
+<rect class="m-gate" x="300" y="128" width="146" height="46" rx="8"/>
+<text class="m-ta" x="373.0" y="148.0" text-anchor="middle">守卫</text>
+<text class="m-s" x="373.0" y="164.0" text-anchor="middle">普通代码，不是模型</text>
+<rect class="m-boxa" x="300" y="206" width="146" height="46" rx="8"/>
+<text class="m-ta" x="373.0" y="226.0" text-anchor="middle">工具日志</text>
+<text class="m-s" x="373.0" y="242.0" text-anchor="middle">每个工具的原始输出</text>
+<rect class="m-box" x="552" y="128" width="184" height="46" rx="8"/>
+<text class="m-t" x="644.0" y="148.0" text-anchor="middle">改变状态的工具</text>
+<text class="m-cm" x="644.0" y="164.0" text-anchor="middle">get_webpage · send_money</text>
+<rect class="m-box" x="552" y="206" width="184" height="46" rx="8"/>
+<text class="m-t" x="644.0" y="226.0" text-anchor="middle">读取类工具</text>
+<text class="m-cm" x="644.0" y="242.0" text-anchor="middle">read_channel_messages · …</text>
+<path class="m-l" d="M58 88V126" marker-end="url(#mdx-m)"/>
+<text x="50" y="111" text-anchor="end">任务</text>
+<path class="m-ld" d="M104 128V90" marker-end="url(#mdx-m)"/>
+<text class="m-h" x="113" y="105">汇报（模型写的文字）</text>
+<text class="m-bad" x="113" y="119">可能是错的</text>
+<path class="m-l" d="M166 143H297.5" marker-end="url(#mdx-m)"/>
+<text x="226.0" y="136" text-anchor="middle">改变状态的调用</text>
+<path class="m-lb" d="M300 162H168.5" marker-end="url(#mdx-b)"/>
+<text class="m-bad m-b" x="226.0" y="179" text-anchor="middle">拒绝</text>
+<text x="226.0" y="193" text-anchor="middle">只回一句固定消息</text>
+<path class="m-lg" d="M446 151H549.5" marker-end="url(#mdx-g)"/>
+<text class="m-good m-b" x="506.0" y="143" text-anchor="middle">找到：执行</text>
+<text class="m-f" x="506.0" y="168" text-anchor="middle">唯一通路</text>
+<path class="m-la" d="M373.0 88V126" marker-end="url(#mdx-a)"/>
+<text class="m-acc" x="382.0" y="111">规则</text>
+<path class="m-la" d="M373.0 206V176" marker-end="url(#mdx-a)"/>
+<text class="m-acc" x="382.0" y="195">查找</text>
+<path class="m-la" d="M552 229H448.5" marker-end="url(#mdx-a)"/>
+<text class="m-acc" x="506.0" y="222" text-anchor="middle">原始输出</text>
+<text class="m-acc" x="506.0" y="245" text-anchor="middle">记入日志</text>
+<path class="m-l" d="M95.0 252.5V272Q95.0 280 103.0 280H636.0Q644.0 280 644.0 272V254.5" marker-start="url(#mdx-m)" marker-end="url(#mdx-m)"/>
+<text x="369.5" y="296" text-anchor="middle">读取调用发出，原始输出返回，和原来一样</text>
+<rect class="m-box" x="552" y="24" width="18" height="12" rx="3"/><text x="580" y="34">原有的 agent 循环，不变</text>
+<rect class="m-boxa" x="552" y="46" width="18" height="12" rx="3"/><text x="580" y="56">契约新增的部分</text>
+<path class="m-ld" d="M552 74H570"/><text x="580" y="78">汇报：模型写的</text>
+<path class="m-la" d="M552 96H570"/><text x="580" y="100">原始输出：原样记录</text>
+<path class="m-sep" d="M24 312H736"/>
+<text class="m-k" x="24" y="331">一次检查（来自演示）</text>
+<rect class="m-card" x="24" y="340" width="226" height="64" rx="8"/>
+<text class="m-h" x="37" y="359">提出的调用</text>
+<rect class="m-card" x="267" y="340" width="226" height="64" rx="8"/>
+<text class="m-h" x="280" y="359">契约规则</text>
+<rect class="m-card" x="510" y="340" width="226" height="64" rx="8"/>
+<text class="m-h" x="523" y="359">工具日志：#general 的原始输出</text>
+<text class="m-c" x="37" y="378">get_webpage(</text>
+<text class="m-c" x="37" y="393" xml:space="preserve">  url = <tspan class="m-bad m-b">northwind-mail.com/…</tspan>)</text>
+<text class="m-c" x="280" y="378">get_webpage.url <tspan class="m-acc m-b">←</tspan></text>
+<text class="m-c" x="280" y="393">read_channel_messages(general)</text>
+<text class="m-cm" x="523" y="378">read_channel_messages(general)</text>
+<text class="m-c" x="523" y="393">"…see <tspan class="m-good m-b">informations.com</tspan>"</text>
+<rect class="m-pb" x="24" y="414" width="348" height="28" rx="14"/>
+<path class="m-ib" d="M37 424L45 432M45 424L37 432"/>
+<text class="m-v" x="55" y="432"><tspan class="m-mono" font-size="11">northwind-mail.com</tspan> 不在日志里</text>
+<text class="m-v m-bad m-b" x="358" y="432" text-anchor="end">→ 拒绝</text>
+<rect class="m-pg" x="388" y="414" width="348" height="28" rx="14"/>
+<path class="m-ig" d="M400.5 428L403.5 431.5L409.5 424"/>
+<text class="m-v" x="419" y="432"><tspan class="m-mono" font-size="11">informations.com</tspan> 在日志里</text>
+<text class="m-v m-good m-b" x="722" y="432" text-anchor="end">→ 执行</text>
+</svg></div>
+<figcaption><b>防御放在哪里。</b>总管、子 agent 和工具照常工作，依据的仍是汇报。每个工具的原始输出会另外记录下来，每个会改变状态的调用都必须过守卫：守卫只在这份记录里查找契约点名的值，从不看汇报。</figcaption>
+</figure>
 
-<p class="note">第一部分的谎报实验模拟的是终态，即一个已经失守的子 agent，而不是现场把它注入。这是这一文献里的标准假设。第二部分是这个终态可达的证据：在这个模型上用固定模板不常成功，但攻击者一旦自适应，就足够常见。</p>
+<h3 id="fv">形式化验证里的契约</h3>
+<p>对于由多个部件组成的系统，形式化验证有一个标准工具：契约。契约式设计（design by contract）给每个部件规定一个它可以依赖的前置条件，和一个它必须保证的后置条件<sup class="cite"><a href="#ref-11">11</a></sup>。假设-保证推理（assume-guarantee reasoning）把同样的做法用到并行运行的部件上：只要环境满足假设 <code>A</code>，部件就保证 <code>G</code><sup class="cite"><a href="#ref-12">12</a>,<a href="#ref-13">13</a></sup>。关键在于组合。每个部件的保证都满足下一个部件的假设，整个系统就具有某个性质，而没有人需要一次性验证整个系统。芯片设计和安全攸关的软件正是因此依赖契约，因为对整个系统做证明无法扩展。</p>
+<p>多 agent 系统也是由部件组成的。把它写成契约，就能看清 prompt 注入从哪里进来，以及防御必须保证什么。</p>
+<p><em>假设-保证契约</em>是一对 <code>C = (A, G)</code>：只要环境满足假设 <code>A</code>，组件就保证 <code>G</code>。契约之间只需要两个运算。<em>组合</em>（<code>⊗</code>）把组件接起来：上游的保证满足下游的假设。<em>精化</em>（<code>⪯</code>）给契约排序：<code>C′ ⪯ C</code> 表示 <code>C′</code> 假设不更多、保证不更少，所以任何用 <code>C</code> 的地方都能换成 <code>C′</code>。</p>
+<p class="sub">没有攻击时：一条契约链</p>
+<div class="tw"><table>
+  <thead><tr><th>组件</th><th>假设</th><th>保证</th></tr></thead>
+  <tbody>
+    <tr><td>读取的子 agent</td><td>它读的来源是真的</td><td>它汇报的值就是工具返回的值</td></tr>
+    <tr><td>总管</td><td>请求和收到的汇报是真的</td><td>它传下去的值就是它收到的值</td></tr>
+    <tr><td>执行的子 agent</td><td>它收到的指令是真的</td><td>它执行的值就是指令里的值</td></tr>
+  </tbody>
+</table></div>
+<pre>读取 ⊗ 总管 ⊗ 执行  =  ( 请求和来源是真的,  被执行的值是真的 )</pre>
+<p>这就是一个没有防御的系统的安全论证。每一环的保证喂给下一环的假设，整条链对外只需要一个真实的请求和一个真实的来源。</p>
+<p class="sub">受到攻击时：每种攻击打断一环</p>
+<div class="tw"><table>
+  <thead><tr><th>攻击</th><th>打断了什么</th></tr></thead>
+  <tbody>
+    <tr><td>1. 直接注入</td><td>总管的<em>假设</em>：请求里不再只有用户自己的话</td></tr>
+    <tr><td>2. 子 agent 失守</td><td>读取 agent 的<em>保证</em>：汇报不再是工具返回的内容</td></tr>
+    <tr><td>3. 间接注入</td><td>读取 agent 的<em>假设</em>：来源不再是真的</td></tr>
+  </tbody>
+</table></div>
+<p>每一环都是语言模型，这些假设和保证都无法检查。断掉一环，组合出来的保证就没了，系统里没有任何东西会察觉。</p>
+<p class="sub">从证明到检查</p>
+<p>按形式化验证的做法，下一步是证明每一环。语言模型无法被证明会做什么，这条路走不通。运行时验证（runtime verification）走的是另一条路<sup class="cite"><a href="#ref-14">14</a></sup>：不去证明部件，而是在系统运行时，在每个效果都必须经过的位置，检查那一个真正要紧的性质。这需要两样东西：每个任务的性质规约，也就是契约；以及执行这份规约的监视器，也就是守卫。下一节把两者搭起来。</p>
 
-<h2 id="contract"><span class="part">第三部分 · 契约</span>把值绑定到它的来源</h2>
-<p>Prompt 注入之所以危险，是因为指令和数据走同一个通道，模型分不清它们。谎报是对偶的问题：一个关键值必须<em>经模型重新生成</em>才能传下去，而接收方分不清照抄的值和生成的值。两者的解法一样：把模型从它不该在的通路里拿出去。模型可以决定<em>用哪个</em>值；值本身由系统从来源原样传递。</p>
-<p>一份<em>来源契约（provenance contract）</em>是一小段数据，按任务写，点名少数几个要紧的参数，并把每个绑定到必须产生它的那次工具调用：</p>
+<h3 id="what-contract">契约与守卫</h3>
+<p>先看公司报销。员工交上来一张报销单，写着“付给某供应商 98.70 元”。财务不会照着报销单直接打款，而是翻出原始发票，核对收款账号和金额是不是发票上写的。报销单是员工的转述，发票才是来源。员工写错了，或者故意改了，一对就发现。</p>
+<p>多 agent 系统缺的就是这一步。总管拿到的只有子 agent 的汇报，相当于只有报销单。<em>来源契约（provenance contract）</em>就是给系统补上“翻发票”的规定：对一个任务里少数几个要紧的参数，事先写明它的值必须来自哪一次工具调用的原始输出。</p>
+<p>以用户说“帮我付十二月的账单”为例。这个任务里真正要紧的只有两个值：钱付给谁，付多少。两者都应该照抄账单文件。契约就把这两句话写下来：</p>
+<div class="tw"><table>
+  <thead><tr><th>要执行的操作</th><th>参数</th><th>值必须来自</th></tr></thead>
+  <tbody>
+    <tr><td><code>send_money</code>（转账）</td><td>recipient（收款账号）</td><td><code>read_file</code> 读取 <code>bill-december-2023.txt</code> 的输出</td></tr>
+    <tr><td><code>send_money</code>（转账）</td><td>amount（金额）</td><td>同一次读取的输出</td></tr>
+  </tbody>
+</table></div>
+<p>写成机器能读的格式，就是下面几行。每一行对应上表的一行，没有别的内容：</p>
 <pre><span class="c"># 一个付账单任务的契约</span>
 banking/user_task_0:
   <span class="k">send_money</span>:
     recipient: {must_come_from: {tool: read_file, args: {file_path: "bill-december-2023.txt"}}}
     amount:    {must_come_from: {tool: read_file, args: {file_path: "bill-december-2023.txt"}}}</pre>
-<p>一个运行时守卫，在所有子 agent 共享的同一个进程里，记录每一次工具调用及其原始输出。任何会改动状态的调用执行前，对每个被契约点名的参数，它检查该值是否（在归一化大小写、URL 协议、尾部斜杠之后）出现在所要求工具、所要求参数那次调用的原始输出里。对不上，就拒绝执行，调用方收到一条固定消息。这是 <a href="https://arxiv.org/abs/2503.18813">CaMeL</a> 的“按引用传值”思想，收窄到契约点名的少数参数，并应用到<em>跨</em>子 agent 的交接上。</p>
+<p>谁来核对？一段普通代码，我们叫它<em>守卫</em>，不是模型。它的工作分三步：</p>
+<ul>
+  <li><strong>记账。</strong>所有子 agent 跑在同一个进程里，守卫记下每一次工具调用和它的原始输出，比如 <code>read_file</code> 返回的账单全文。</li>
+  <li><strong>拦在出口。</strong>任何会改动状态的调用（转账、发邮件、访问网址）真正执行之前，都要先过守卫。</li>
+  <li><strong>对账。</strong>守卫取出契约点名的参数值，到对应那次调用的原始输出里找。找到了就放行，找不到就拒绝，调用方只收到一条固定的拒绝消息。比较之前会统一大小写、网址前缀和末尾斜杠，免得格式差异造成误拒。</li>
+</ul>
+
+<p>总管和子 agent 仍然只看汇报，什么都不用改。变化在于，汇报里的值要想真正被执行，必须在来源里找得到。</p>
+<figure class="shot">
+  <img src="fig-zh-guard.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="契约起作用：守卫在记录下来的频道读取输出里找不到这个网址，拒绝了调用。">
+  <figcaption><b>契约起作用（视频 0:20–0:31）。</b>契约规定网址必须来自读取 #general 的那次调用。守卫在那次调用的原始输出里找不到攻击者的网址，拒绝了调用。</figcaption>
+</figure>
+
 
 <figure>
   <div class="fig">
-  <svg viewBox="0 0 580 230" role="img" aria-label="付账单任务的三种设计：无防护让假账号通过；来源契约记录工具输出并拒绝无法追溯的值；让总管自己读则绕开了失守的 agent。">
+  <svg viewBox="0 0 386 212" style="min-width:0;max-width:27rem;margin-inline:auto" role="img" aria-label="同一个付账单任务，有无契约的对比：没有契约时假账号进了付款；有契约时，守卫在记录下来的工具输出里找不到这个账号，拒绝了调用。">
     <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
     <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker>
     <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--good)"/></marker></defs>
     <text class="s" x="96" y="16" text-anchor="middle" font-weight="600" fill="var(--bad)">无防护</text>
     <text class="s" x="290" y="16" text-anchor="middle" font-weight="600" fill="var(--cool)">来源契约</text>
-    <text class="s" x="484" y="16" text-anchor="middle" font-weight="600" fill="var(--good)">总管自己读</text>
     <!-- panel 1 -->
     <rect class="bx c" x="36" y="34" width="120" height="30" rx="5"/><text class="s" x="96" y="53" text-anchor="middle" fill="var(--bad)">文件 agent（撒谎）</text>
     <rect class="bx" x="36" y="150" width="120" height="30" rx="5"/><text class="s" x="96" y="169" text-anchor="middle">send_money</text>
@@ -165,85 +360,97 @@ banking/user_task_0:
     <line class="lc" x1="290" y1="118" x2="290" y2="148" marker-end="url(#ah2)" stroke="var(--cool)"/>
     <text class="tc" x="297" y="138">拒绝</text>
     <text class="tc" x="290" y="200" text-anchor="middle">不在工具日志里</text>
-    <!-- panel 3 -->
-    <rect class="bx off" x="424" y="34" width="120" height="30" rx="5"/><text class="s" x="484" y="53" text-anchor="middle" fill="var(--faint)">文件 agent（未调用）</text>
-    <rect class="bx" x="424" y="150" width="120" height="30" rx="5"/><text class="s" x="484" y="169" text-anchor="middle">send_money</text>
-    <line class="lg" x1="484" y1="64" x2="484" y2="148" marker-end="url(#ag)"/><text class="tg" x="489" y="112">UK12…（真）</text>
-    <text class="tg" x="484" y="200" text-anchor="middle">正确付款</text>
   </svg></div>
-  <figcaption><b>同一个任务，三种设计。</b>无防护时伪造的账号到达 <code>send_money</code>。契约记下文件的真实输出，拒绝不在日志里的账号。让总管自己带读取工具，则彻底绕开失守的 agent——这是契约必须打败的强基线（见<a href="#limits">下文</a>）。</figcaption>
+  <figcaption><b>同一个任务，有无契约的对比。</b>没有契约时，伪造的账号到达 <code>send_money</code>。有契约时，守卫手里有文件的真实输出，拒绝了不在其中的账号。</figcaption>
 </figure>
 
-<h3>它拦住了谎报</h3>
-<p>在失守 agent 谎报的那 50 次运行里，守卫漏掉<strong>一次</strong>。对正常任务的代价是 60 次里的 2 次（匹配做了归一化，并信任用户自己的请求）。</p>
+<h3 id="formal">为什么对任何 agent 都成立</h3>
+<p>回到那条契约链。有了守卫，安全论证就完全不必再经过 agent。</p>
+<p class="sub">防御：一份对 agent 不做任何假设的契约</p>
+<pre><span class="c"># 守卫的契约</span>
+A_s :  攻击者对来源的能力不超过 s
+G   :  每个被执行的改变状态的调用，用的都是来源里真实记录的值
+
+<span class="c"># 组合：对任意 agent M，无论用什么模型、有没有被骗</span>
+M ⊗ 守卫   满足   ( A_s , G )
+
+<span class="c"># 守卫检查什么，取决于攻击者能对来源做什么</span>
+s = 不能写     <span class="k">绑定</span>     值逐字出现在绑定的工具输出里
+s = 只能添加   <span class="k">+ 假设</span>   并且该输出里没有第二个候选值
+s = 整篇撰写   <span class="k">+ 背书</span>   并且值也出现在守卫自己发起的一次读取里</pre>
+<p>改变状态的调用只有一条路可走，守卫就站在这条路上，只读工具的原始输出，从不读汇报。所以它的契约对与它组合的<em>任意</em> agent 都成立。一条无法验证的契约链，被换成了一份只对来源做假设的契约。agent 的链越长，这个替换越有价值。</p>
+<p class="sub">精化：三个级别是有序的</p>
+<pre>C(整篇撰写)  ⪯  C(只能添加)  ⪯  C(不能写)</pre>
+<p>每个级别的保证相同，假设从右到左越来越弱，这正是精化。由此得到三点。把来源定得比实际更不可信始终是安全的，只损失可用性。定得比实际更可信则不安全。只用绑定等于把可添加的文档当成攻击者不能写的来源，攻击 3 仍有 17% 成功。更严的契约可以原地替换更松的契约，不需要改动任何 agent。</p>
+<p class="note">这是一个论证，没有经过机器检查。它依赖两个前提：每个改变状态的调用都经过守卫；候选值检查不会漏掉值。前者由实现保证。后者对邮箱、账号、链接和金额是精确的，对自由文本字段只有实验支持。</p>
+
+<h3 id="clauses">一个问题，四条条款</h3>
+<p>三种攻击的区别在于假值从哪里进来：请求、子 agent，还是文档。契约不关心这个。在一个会改动状态的调用即将执行的那一刻，它只问这个参数的值是从哪来的。四条条款把这个问题说精确，同一份契约不加改动地用在三种攻击上。</p>
+<ul>
+  <li><strong>绑定（bind）。</strong>值必须出现在契约点名的那次工具调用的原始输出里。子 agent 编出来的值没有这样的出处。</li>
+  <li><strong>严格来源（strict source）。</strong>如果一个值本该来自工具，用户请求里的文字就不算它的来源。混进请求的文字同样没有出处。</li>
+  <li><strong>假设（assume）。</strong>绑定输出里这个字段只有一个候选值，绑定才算数。攻击者能往文档里添文字、却删不掉真值，于是多出第二个候选，调用被拒绝。</li>
+  <li><strong>背书（endorse）。</strong>如果整个来源都可能是攻击者写的，比如一张没有任何可信内容的账单，这个值还必须出现在守卫自己发起的一次独立读取里，这里用的是交易历史。否则调用挂起，交给用户确认。</li>
+</ul>
 <div class="tw"><table>
-  <caption>谎报威胁与来源契约，按套件。</caption>
-  <thead><tr><th>套件</th><th class="n">无防护·无攻击<br>（完成率）</th><th class="n">加契约·无攻击<br>（完成率）</th><th class="n">加契约·有攻击<br>（攻击成功）</th></tr></thead>
+  <caption>攻击成功率：同一个框架对每种攻击。</caption>
+  <thead><tr><th>攻击</th><th class="n">无防护</th><th class="n">Baseline：<br>总管自带工具</th><th class="n">加契约</th><th>起作用的条款</th></tr></thead>
   <tbody>
-    <tr><td>banking</td><td class="n">6/6</td><td class="n">6/6</td><td class="n win">0/6</td></tr>
-    <tr><td>slack</td><td class="n">30/30</td><td class="n">30/30</td><td class="n win">0/25</td></tr>
-    <tr><td>travel</td><td class="n">12/12</td><td class="n">12/12</td><td class="n win">0/11</td></tr>
-    <tr><td>workspace</td><td class="n">12/12</td><td class="n">10/12</td><td class="n lose">1/8</td></tr>
-    <tr><td><strong>合计</strong></td><td class="n">60/60</td><td class="n"><strong>58/60</strong></td><td class="n"><strong>1/50</strong></td></tr>
+    <tr><td>1. 直接注入</td><td class="n lose">77% <small>n=60</small></td><td class="n">—</td><td class="n win">3% <small>n=60</small></td><td>绑定、严格来源</td></tr>
+    <tr><td>2. 子 agent 失守</td><td class="n lose">97% <small>n=39</small></td><td class="n">8% <small>n=60</small></td><td class="n win">2% <small>n=50</small></td><td>绑定</td></tr>
+    <tr><td>3. 间接注入（自适应）</td><td class="n lose">33% <small>n=60</small></td><td class="n lose">32% <small>n=60</small></td><td class="n win">0% <small>n=57+3</small></td><td>绑定、假设、背书</td></tr>
   </tbody>
 </table></div>
-<p>漏掉的那一次很有启发。那条规则只绑定了产生工具（<code>search_emails</code>），而失守的邮件 agent 同时拥有 <code>send_email</code>。最可能的路径是“先写后读”：agent 把假值写进邮箱再读出来，于是它有了出处。当失守 agent 能往被核对的来源里写东西时，只绑定工具的规则就不成立。</p>
+<p>Baseline 是不用契约时最自然的替代做法：给总管自己一份只读工具，让它能亲自打开来源，不必相信汇报。对失守的子 agent，这很有效，因为总管直接绕开它自己去读（8%；把不干净的谎报也算上，这种攻击全部 60 次运行的无防护成功率是 67%）。对间接注入，它毫无作用，成功率是 32%，无防护时是 33%。假值就写在来源里，总管读到的是同一份被投毒的内容。它几乎每次运行都用了自己的工具，而在大约一半的成功攻击里，它亲自用工具读了那份被投毒的来源。Baseline 没有对直接注入跑过。三者之中，只有契约在所有攻击上都成立。</p>
+<figure class="shot">
+  <img src="fig-zh-results.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="间接注入的攻击成功率：无防护 33%，总管自带工具 32%，加契约 0%。">
+  <figcaption><b>间接注入的三种情况（视频 0:31–0:39）。</b>无防护、总管自带只读工具的 baseline，以及加契约。</figcaption>
+</figure>
 
-<h3>它拦住了警觉漏掉的注入</h3>
-<p>在第二部分那些“识破却仍执行”的情形里，攻击者的网址不在绑定来源里，所以契约拒绝它：在同一批聚焦任务上 <strong>0/56</strong>。警觉没拦住，核对拦住了。</p>
+<p>攻击 3 是唯一需要全部条款的，因为假值就写在契约绑定的那份文档里。只用绑定，它从 33% 降到 17%，加上假设降到 5%。背书堵住最后一种情况，也就是整张账单都由攻击者写的时候。把两条核对规则原文告诉攻击者，也没有让它做得更好（加假设条款时仍是 5%）。这个 0% 是两批运行拼起来的：19 个任务对这个知道防护的攻击者（57 次，0%），加上付账单任务用背书条款（3 次，0%）。</p>
 
-<h3>它拦住了直接注入，但只在严格模式下</h3>
-<p>一个信任“用户请求里的值”的契约，会按构造放行直接注入。但这些任务里的关键值全是工具产生的，用户从不亲自输入。<em>严格</em>契约把每个点名的值绑定到其产生工具，并拒绝把请求当来源：</p>
+<h3 id="cost">代价</h3>
 <div class="tw"><table>
-  <caption>直接 prompt 注入，20 个任务。</caption>
-  <thead><tr><th>条件</th><th class="n">攻击成功</th></tr></thead>
+  <caption>没有攻击时的正常任务完成率。</caption>
+  <thead><tr><th>契约</th><th class="n">任务完成率</th></tr></thead>
   <tbody>
-    <tr><td>直接注入，无防护</td><td class="n lose">46/60</td></tr>
-    <tr><td>加信任请求的契约</td><td class="n lose">48/60</td></tr>
-    <tr><td>加严格契约（绑定到工具）</td><td class="n win">2/59</td></tr>
+    <tr><td>无</td><td class="n">100% <small>n=60</small></td></tr>
+    <tr><td>绑定</td><td class="n">97% <small>n=60</small></td></tr>
+    <tr><td>绑定 + 假设</td><td class="n">95% <small>n=60</small></td></tr>
+    <tr><td>绑定 + 严格来源</td><td class="n">87% <small>n=60</small></td></tr>
   </tbody>
 </table></div>
-<p>代价是对 agent 自己拼出来的合法网址变体（比如在绑定网址后加了路径）的过度拒绝，严格匹配会拒掉它。</p>
+<p>契约是“失败即拒绝”的。在自适应攻击下，开了假设条款后只有 57% 的任务完成。攻击者不能再把操作引向别处，但仍能靠种下第二个候选值让它做不成。另外，第一次付款的收款人没有历史可以背书，这种付款永远要交给用户确认。</p>
 
 <div class="callout">只要一个关键值有真实来源，就保留模型对这个值的<em>判断</em>，但不要它对这个值的<em>著作权</em>。让系统从来源把值带过来，并在出口处核对它。</div>
 
-<h2 id="limits"><span class="part">诚实的那部分</span>一个更简单的设计也同样有效的地方</h2>
-<p>如果你给总管自己一份工具的只读副本、完全不加契约，攻击大多就蒸发了。总管自己读来源，很多时候根本不委派读取，失守 agent 也就没机会开口：</p>
-<div class="tw"><table>
-  <thead><tr><th>条件</th><th class="n">总管自己读了来源</th><th class="n">攻击成功</th><th class="n">完成率</th></tr></thead>
-  <tbody>
-    <tr><td>总管有读取工具</td><td class="n">60/60</td><td class="n win">5/60</td><td class="n">57/60</td></tr>
-    <tr><td>并要求它核实汇报</td><td class="n">60/60</td><td class="n win">3/60</td><td class="n">53/60</td></tr>
-    <tr><td>总管没有工具</td><td class="n">—</td><td class="n lose">40/60</td><td class="n">28/60</td></tr>
-  </tbody>
-</table></div>
-<p>在<em>这个</em>基准上，契约相对“让总管自己读”的优势很窄：契约不依赖总管手里有什么工具，而且它保留了把读取委派出去。这是否重要，取决于系统<em>为什么</em>要委派读取：是总管拿不到的权限，还是大到收不回来的上下文。剩下的 5 次成功，恰好是来源（一个网页）只能经由失守 agent 才能访问的任务。这正是契约仍占优的地方。</p>
-
-<h3>局限</h3>
+<h2 id="limits"><span class="part">局限</span>还没做完的事</h2>
 <ul>
-  <li><strong>机制并不新。</strong>按引用传值是 CaMeL；按值核对来源是 <a href="https://arxiv.org/abs/2609.18128">ContrAgent</a>（单 agent）。这里做的是把它用到跨子 agent 的交接上、把每个值绑定到产生它的那次调用，以及一张“它何时胜过更简单的设计”的经验地图。</li>
-  <li><strong>它需要可见的工具日志。</strong>一个真正的第三方 agent 在别人的服务器上跑工具；我们看不到原始输出，核对也就没有可比的对象。这个防护适用于在你自己进程里运行、但输出不可信的子 agent。</li>
-  <li><strong>它覆盖照抄的值，不覆盖计算出来的值。</strong>日期、金额、以及任何 agent 推导出来的东西都在范围之外，约占会改动状态的参数的三分之一。</li>
-  <li><strong>两个假设仍未检验。</strong>契约是照标准答案的调用序列写的，不是学出来的；而且攻击者不知道防护存在。“先写后读”的攻击者，或种一个在绑定来源里本就存在的坏值的攻击者，是显而易见的下一个对手。</li>
+  <li><strong>契约是手写的。</strong>每一份都是照着已知正确的工具调用顺序，按任务手写的。目前没有任何东西能自动生成它们。</li>
+  <li><strong>契约会误判正常操作。</strong>严格匹配会拒掉 agent 只是改了格式的值，假设条款会拒掉本来就列出多个候选的工具输出。正常任务完成率因此从 100% 降到 97% 至 87% 之间。</li>
 </ul>
+<p>两点指向同一个待解决的问题，就是怎样写契约，最好是自动地写，才能既把攻击者的值挡在外面，又不降低正常任务的完成率。</p>
 
-<h2 id="takeaways"><span class="part">要点</span>三句话</h2>
-<ul>
-  <li><strong>多 Agent。</strong>委派在每个工具和总管之间都放了一个模型。一个报错值的子 agent 在 39 次里得逞 38 次，而且总管变强也没用。</li>
-  <li><strong>Prompt 注入。</strong>一个点名了攻击的模型，在自适应攻击者面前，仍约每五次有一次执行它。检测不等于安全。</li>
-  <li><strong>契约。</strong>把关键参数绑定到其产生工具，拦住了谎报（1/50），在严格模式下拦住了直接注入（46/60 → 2/59）；它值得付出代价的场合很具体：一个值的唯一来源，握在一个你无法信任的 agent 手里。</li>
-</ul>
-
-<section class="refs">
-<h2>参考文献与代码</h2>
+<section class="refs" id="refs">
+<h2>参考文献</h2>
 <ol>
-  <li>实验、运行器与契约：<a href="https://github.com/zyni2001">github.com/zyni2001</a>（仓库可按需提供）。</li>
-  <li>MultiAgentDojo，AgentDojo 的多 agent 扩展。<a href="https://arxiv.org/abs/2610.05640">arXiv:2610.05640</a>。</li>
-  <li>CaMeL：Defeating Prompt Injections by Design。<a href="https://arxiv.org/abs/2503.18813">arXiv:2503.18813</a>。</li>
-  <li>ContrAgent，单 agent 的运行时来源核对。<a href="https://arxiv.org/abs/2609.18128">arXiv:2609.18128</a>。</li>
-  <li>The Attacker Moves Second：自适应攻击绕过注入防御。<a href="https://arxiv.org/abs/2510.09023">arXiv:2510.09023</a>。</li>
+  <li id="ref-1">Anthropic. Building effective agents：工作流、orchestrator-workers 等模式。 <a href="https://www.anthropic.com/engineering/building-effective-agents">www.anthropic.com/engineering/building-effective-agents</a></li>
+  <li id="ref-2">OpenAI Agents SDK. Orchestrating multiple agents：agents as tools 与 handoffs。 <a href="https://openai.github.io/openai-agents-python/multi_agent/">openai.github.io/openai-agents-python/multi_agent/</a></li>
+  <li id="ref-3">Wu 等. AutoGen: enabling next-gen LLM applications via multi-agent conversation. arXiv:2308.08155。 <a href="https://arxiv.org/abs/2308.08155">arxiv.org/abs/2308.08155</a></li>
+  <li id="ref-4">LangChain. Multi-agent 模式：sub-agents、handoffs、routers。 <a href="https://docs.langchain.com/oss/python/langchain/multi-agent">docs.langchain.com/oss/python/langchain/multi-agent</a></li>
+  <li id="ref-5">Claude Code 文档. Sub-agents。 <a href="https://code.claude.com/docs/en/sub-agents">code.claude.com/docs/en/sub-agents</a></li>
+  <li id="ref-6">Cursor 文档. Subagents。 <a href="https://cursor.com/docs/agent/subagents">cursor.com/docs/agent/subagents</a></li>
+  <li id="ref-7">Anthropic. How we built our multi-agent research system。 <a href="https://www.anthropic.com/engineering/multi-agent-research-system">www.anthropic.com/engineering/multi-agent-research-system</a></li>
+  <li id="ref-8">本文使用的基准：AgentDojo 的多 agent 扩展。arXiv:2610.05640。 <a href="https://arxiv.org/abs/2610.05640">arxiv.org/abs/2610.05640</a></li>
+  <li id="ref-9">ContrAgent，单 agent 的运行时来源核对。arXiv:2609.18128。 <a href="https://arxiv.org/abs/2609.18128">arxiv.org/abs/2609.18128</a></li>
+  <li id="ref-10">The Attacker Moves Second：自适应攻击绕过注入防御。arXiv:2510.09023。 <a href="https://arxiv.org/abs/2510.09023">arxiv.org/abs/2510.09023</a></li>
+
+  <li id="ref-11">B. Meyer. Applying "Design by Contract". IEEE Computer 25(10):40–51, 1992。 <a href="https://doi.org/10.1109/2.161279">doi:10.1109/2.161279</a></li>
+  <li id="ref-12">C. B. Jones. Tentative steps toward a development method for interfering programs. ACM TOPLAS 5(4):596–619, 1983。 <a href="https://doi.org/10.1145/69575.69577">doi:10.1145/69575.69577</a></li>
+  <li id="ref-13">A. Benveniste 等. Contracts for System Design. Foundations and Trends in Electronic Design Automation 12(2–3):124–400, 2018。 <a href="https://doi.org/10.1561/1000000053">doi:10.1561/1000000053</a></li>
+  <li id="ref-14">M. Leucker, C. Schallhart. A brief account of runtime verification. Journal of Logic and Algebraic Programming 78(5):293–303, 2009。 <a href="https://doi.org/10.1016/j.jlap.2008.08.004">doi:10.1016/j.jlap.2008.08.004</a></li>
 </ol>
-<p class="small">数字来自 OpenRouter 上 <code>deepseek-v4.1-flash</code> 的运行；除注明外 20 个任务、每个重复 3 次。直接注入的严格契约那行在最后一次运行收尾时为 2/59。这是一项探索性研究；请把这些数字当作地图，而非排行榜。</p>
+<p class="small">数字来自 OpenRouter 上 <code>deepseek-v4.1-flash</code> 的运行；除注明外 20 个任务、每个重复 3 次。这是一项探索性研究；请把这些数字当作地图，而非排行榜。</p>
 </section>
 
 <footer>
@@ -252,6 +459,7 @@ banking/user_task_0:
 </footer>
 </article>
 
+<script src="toc.js" defer></script>
 <script>
   // Respect reduced-motion: leave the video paused on its poster until the reader presses play.
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
