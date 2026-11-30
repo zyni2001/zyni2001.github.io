@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-29",
- "visitors": 1242,
+ "updated": "2026-11-30",
+ "visitors": 1246,
  "cities": 310,
  "countries": 37,
  "points": [
@@ -23,7 +23,7 @@
    "country": "United States",
    "lat": 37.34,
    "lng": -121.89,
-   "users": 86
+   "users": 87
   },
   {
    "city": "Singapore",
@@ -124,6 +124,13 @@
    "users": 13
   },
   {
+   "city": "Shanghai",
+   "country": "China",
+   "lat": 31.22,
+   "lng": 121.46,
+   "users": 13
+  },
+  {
    "city": "Albany",
    "country": "United States",
    "lat": 37.89,
@@ -152,13 +159,6 @@
    "users": 12
   },
   {
-   "city": "Shanghai",
-   "country": "China",
-   "lat": 31.22,
-   "lng": 121.46,
-   "users": 12
-  },
-  {
    "city": "Shenzhen",
    "country": "China",
    "lat": 22.55,
@@ -170,6 +170,13 @@
    "country": "China",
    "lat": 36.06,
    "lng": 103.84,
+   "users": 11
+  },
+  {
+   "city": "Oakland",
+   "country": "United States",
+   "lat": 37.8,
+   "lng": -122.27,
    "users": 11
   },
   {
@@ -192,13 +199,6 @@
    "lat": 52.23,
    "lng": 21.01,
    "users": 11
-  },
-  {
-   "city": "Oakland",
-   "country": "United States",
-   "lat": 37.8,
-   "lng": -122.27,
-   "users": 10
   },
   {
    "city": "Cambridge",
@@ -534,6 +534,13 @@
    "country": "United States",
    "lat": 35.91,
    "lng": -79.06,
+   "users": 2
+  },
+  {
+   "city": "Charlottesville",
+   "country": "United States",
+   "lat": 38.03,
+   "lng": -78.48,
    "users": 2
   },
   {
@@ -1024,13 +1031,6 @@
    "country": "South Africa",
    "lat": -33.93,
    "lng": 18.42,
-   "users": 1
-  },
-  {
-   "city": "Charlottesville",
-   "country": "United States",
-   "lat": 38.03,
-   "lng": -78.48,
    "users": 1
   },
   {
