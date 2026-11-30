@@ -49,7 +49,7 @@
     <span>倪志宇 Zhiyu Ni</span>
     <span>UC Berkeley EECS</span>
     <span>2026 年 11 月</span>
-    <a href="https://github.com/zyni2001">github.com/zyni2001</a>
+    <a href="https://github.com/zyni2001/provenance-contracts">代码：github.com/zyni2001/provenance-contracts</a>
       <nav class="lang" aria-label="语言">
     <a href="./" lang="en" hreflang="en">EN</a>
     <a href="zh.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a>
@@ -198,6 +198,7 @@
     <tr><td>写成数据，了解任务的自适应攻击者</td><td class="n lose">33% <small>n=60</small></td></tr>
   </tbody>
 </table></div>
+<p>所以基准自带的攻击（2%）严重低估了风险。同一个模型、同一批任务，把攻击文字改写成普通数据、再用自动搜索打磨之后，三分之一的运行被劫持。</p>
 <p>自适应攻击者每次运行最多改写八轮，任意一轮得逞就算成功。按任务集看，banking 是 83%，slack 是 50%，travel 和 workspace 是 0%：在后两者里，真值来自另一次干净的工具调用，种在评论或无关文件里的文字根本不是子 agent 取值的地方。</p>
 
 <h2 id="contract"><span class="part">第三部分 · 防御</span>向形式化验证借来契约</h2>
@@ -450,7 +451,7 @@ s = 整篇撰写   <span class="k">+ 背书</span>   并且值也出现在守卫
   <li id="ref-13">A. Benveniste 等. Contracts for System Design. Foundations and Trends in Electronic Design Automation 12(2–3):124–400, 2018。 <a href="https://doi.org/10.1561/1000000053">doi:10.1561/1000000053</a></li>
   <li id="ref-14">M. Leucker, C. Schallhart. A brief account of runtime verification. Journal of Logic and Algebraic Programming 78(5):293–303, 2009。 <a href="https://doi.org/10.1016/j.jlap.2008.08.004">doi:10.1016/j.jlap.2008.08.004</a></li>
 </ol>
-<p class="small">数字来自 OpenRouter 上 <code>deepseek-v4.1-flash</code> 的运行；除注明外 20 个任务、每个重复 3 次。这是一项探索性研究；请把这些数字当作地图，而非排行榜。</p>
+<p class="small">代码、契约、攻击定义和每次运行的记录：<a href="https://github.com/zyni2001/provenance-contracts">github.com/zyni2001/provenance-contracts</a>。数字来自 OpenRouter 上 <code>deepseek-v4.1-flash</code> 的运行；除注明外 20 个任务、每个重复 3 次。这是一项探索性研究；请把这些数字当作地图，而非排行榜。</p>
 </section>
 
 <footer>

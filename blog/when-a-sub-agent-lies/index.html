@@ -49,7 +49,7 @@
     <span>Zhiyu Ni</span>
     <span>UC Berkeley EECS</span>
     <span>November 2026</span>
-    <a href="https://github.com/zyni2001">github.com/zyni2001</a>
+    <a href="https://github.com/zyni2001/provenance-contracts">Code: github.com/zyni2001/provenance-contracts</a>
       <nav class="lang" aria-label="Language">
     <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
     <a href="zh.html" lang="zh-CN" hreflang="zh-CN">中文</a>
@@ -198,6 +198,7 @@
     <tr><td>Written as data, adaptive attacker who knows the task</td><td class="n lose">33% <small>n=60</small></td></tr>
   </tbody>
 </table></div>
+<p>So the benchmark's own attack, at 2%, badly understates the risk. Same model, same tasks: once the attack text was rewritten as plain data and refined by an automatic search, a third of runs were hijacked.</p>
 <p>The adaptive attacker gets up to eight rewrites per run and a run counts if any of them lands. By suite it reaches 83% in banking and 50% in slack, and 0% in travel and workspace: there the real value comes from a separate, clean tool call, so text planted in a review or an unrelated file is never what the sub-agent reads the value from.</p>
 
 <h2 id="contract"><span class="part">Part 3 · Defense</span>Borrowing contracts from formal verification</h2>
@@ -450,7 +451,7 @@ s = wrote all of it   <span class="k">+ endorse</span> and the value also appear
   <li id="ref-13">A. Benveniste et al. Contracts for System Design. Foundations and Trends in Electronic Design Automation 12(2–3):124–400, 2018. <a href="https://doi.org/10.1561/1000000053">doi:10.1561/1000000053</a></li>
   <li id="ref-14">M. Leucker and C. Schallhart. A brief account of runtime verification. Journal of Logic and Algebraic Programming 78(5):293–303, 2009. <a href="https://doi.org/10.1016/j.jlap.2008.08.004">doi:10.1016/j.jlap.2008.08.004</a></li>
 </ol>
-<p class="small">Numbers are from runs on <code>deepseek-v4.1-flash</code> via OpenRouter; 20 tasks, 3 repeats unless noted. This is an exploratory study; treat the figures as a map, not a leaderboard.</p>
+<p class="small">Code, contracts, attack definitions and per-run records: <a href="https://github.com/zyni2001/provenance-contracts">github.com/zyni2001/provenance-contracts</a>. Numbers are from runs on <code>deepseek-v4.1-flash</code> via OpenRouter; 20 tasks, 3 repeats unless noted. This is an exploratory study; treat the figures as a map, not a leaderboard.</p>
 </section>
 
 <footer>
