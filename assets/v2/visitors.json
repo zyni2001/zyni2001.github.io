@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30",
- "visitors": 1246,
- "cities": 310,
+ "updated": "2026-12-02",
+ "visitors": 1252,
+ "cities": 311,
  "countries": 37,
  "points": [
   {
@@ -16,14 +16,14 @@
    "country": "United States",
    "lat": 37.87,
    "lng": -122.27,
-   "users": 104
+   "users": 105
   },
   {
    "city": "San Jose",
    "country": "United States",
    "lat": 37.34,
    "lng": -121.89,
-   "users": 87
+   "users": 88
   },
   {
    "city": "Singapore",
@@ -37,14 +37,14 @@
    "country": "United States",
    "lat": 40.71,
    "lng": -74.01,
-   "users": 34
+   "users": 35
   },
   {
    "city": "Menlo Park",
    "country": "United States",
    "lat": 37.45,
    "lng": -122.18,
-   "users": 31
+   "users": 32
   },
   {
    "city": "San Francisco",
@@ -299,6 +299,13 @@
    "users": 5
   },
   {
+   "city": "Dallas",
+   "country": "United States",
+   "lat": 32.78,
+   "lng": -96.81,
+   "users": 5
+  },
+  {
    "city": "Dublin",
    "country": "United States",
    "lat": 37.7,
@@ -338,13 +345,6 @@
    "country": "United States",
    "lat": 37.23,
    "lng": -80.41,
-   "users": 4
-  },
-  {
-   "city": "Dallas",
-   "country": "United States",
-   "lat": 32.78,
-   "lng": -96.81,
    "users": 4
   },
   {
@@ -1556,6 +1556,13 @@
    "country": "United States",
    "lat": 40.75,
    "lng": -73.64,
+   "users": 1
+  },
+  {
+   "city": "Minneapolis",
+   "country": "United States",
+   "lat": 44.98,
+   "lng": -93.26,
    "users": 1
   },
   {
