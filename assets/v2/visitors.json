@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-02",
- "visitors": 1252,
- "cities": 311,
+ "updated": "2026-12-03",
+ "visitors": 1264,
+ "cities": 314,
  "countries": 37,
  "points": [
   {
@@ -30,21 +30,21 @@
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 51
+   "users": 53
   },
   {
    "city": "New York",
    "country": "United States",
    "lat": 40.71,
    "lng": -74.01,
-   "users": 35
+   "users": 36
   },
   {
    "city": "Menlo Park",
    "country": "United States",
    "lat": 37.45,
    "lng": -122.18,
-   "users": 32
+   "users": 33
   },
   {
    "city": "San Francisco",
@@ -89,18 +89,18 @@
    "users": 20
   },
   {
+   "city": "Glenview",
+   "country": "United States",
+   "lat": 42.07,
+   "lng": -87.79,
+   "users": 19
+  },
+  {
    "city": "San Diego",
    "country": "United States",
    "lat": 32.72,
    "lng": -117.16,
    "users": 19
-  },
-  {
-   "city": "Glenview",
-   "country": "United States",
-   "lat": 42.07,
-   "lng": -87.79,
-   "users": 18
   },
   {
    "city": "Beijing",
@@ -243,6 +243,13 @@
    "users": 7
   },
   {
+   "city": "Anaheim",
+   "country": "United States",
+   "lat": 33.84,
+   "lng": -117.91,
+   "users": 6
+  },
+  {
    "city": "Chengdu",
    "country": "China",
    "lat": 30.67,
@@ -285,13 +292,6 @@
    "users": 6
   },
   {
-   "city": "Anaheim",
-   "country": "United States",
-   "lat": 33.84,
-   "lng": -117.91,
-   "users": 5
-  },
-  {
    "city": "Bellevue",
    "country": "United States",
    "lat": 47.61,
@@ -310,6 +310,13 @@
    "country": "United States",
    "lat": 37.7,
    "lng": -121.94,
+   "users": 5
+  },
+  {
+   "city": "London",
+   "country": "United Kingdom",
+   "lat": 51.51,
+   "lng": -0.13,
    "users": 5
   },
   {
@@ -345,13 +352,6 @@
    "country": "United States",
    "lat": 37.23,
    "lng": -80.41,
-   "users": 4
-  },
-  {
-   "city": "London",
-   "country": "United Kingdom",
-   "lat": 51.51,
-   "lng": -0.13,
    "users": 4
   },
   {
@@ -467,6 +467,13 @@
    "users": 3
   },
   {
+   "city": "Redmond",
+   "country": "United States",
+   "lat": 47.67,
+   "lng": -122.12,
+   "users": 3
+  },
+  {
    "city": "Tianjin",
    "country": "China",
    "lat": 39.14,
@@ -506,6 +513,13 @@
    "country": "United States",
    "lat": 33.96,
    "lng": -83.38,
+   "users": 2
+  },
+  {
+   "city": "Auburn",
+   "country": "United States",
+   "lat": 38.9,
+   "lng": -121.08,
    "users": 2
   },
   {
@@ -688,13 +702,6 @@
    "country": "United States",
    "lat": 35.77,
    "lng": -78.64,
-   "users": 2
-  },
-  {
-   "city": "Redmond",
-   "country": "United States",
-   "lat": 47.67,
-   "lng": -122.12,
    "users": 2
   },
   {
@@ -887,13 +894,6 @@
    "users": 1
   },
   {
-   "city": "Auburn",
-   "country": "United States",
-   "lat": 38.9,
-   "lng": -121.08,
-   "users": 1
-  },
-  {
    "city": "Baltimore",
    "country": "United States",
    "lat": 39.29,
@@ -954,6 +954,13 @@
    "country": "United States",
    "lat": 34.24,
    "lng": -116.91,
+   "users": 1
+  },
+  {
+   "city": "Bonn",
+   "country": "Germany",
+   "lat": 50.73,
+   "lng": 7.1,
    "users": 1
   },
   {
@@ -1356,6 +1363,13 @@
    "users": 1
   },
   {
+   "city": "Jacksonville",
+   "country": "United States",
+   "lat": 30.33,
+   "lng": -81.66,
+   "users": 1
+  },
+  {
    "city": "Jakarta",
    "country": "Indonesia",
    "lat": -6.21,
@@ -1654,6 +1668,13 @@
    "country": "United States",
    "lat": 41.79,
    "lng": -88.15,
+   "users": 1
+  },
+  {
+   "city": "New Haven",
+   "country": "United States",
+   "lat": 41.31,
+   "lng": -72.93,
    "users": 1
   },
   {
