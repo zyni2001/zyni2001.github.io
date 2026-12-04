@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03",
+ "updated": "2026-12-04",
  "visitors": 1264,
  "cities": 314,
  "countries": 37,
@@ -30,7 +30,7 @@
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 53
+   "users": 51
   },
   {
    "city": "New York",
@@ -61,18 +61,18 @@
    "users": 26
   },
   {
+   "city": "Santa Clara",
+   "country": "United States",
+   "lat": 37.35,
+   "lng": -121.96,
+   "users": 23
+  },
+  {
    "city": "Sunnyvale",
    "country": "United States",
    "lat": 37.37,
    "lng": -122.04,
    "users": 23
-  },
-  {
-   "city": "Santa Clara",
-   "country": "United States",
-   "lat": 37.35,
-   "lng": -121.96,
-   "users": 22
   },
   {
    "city": "Seattle",
@@ -236,6 +236,13 @@
    "users": 8
   },
   {
+   "city": "Durham",
+   "country": "United States",
+   "lat": 35.99,
+   "lng": -78.9,
+   "users": 7
+  },
+  {
    "city": "Urbana",
    "country": "United States",
    "lat": 40.11,
@@ -268,13 +275,6 @@
    "country": "United States",
    "lat": 37.32,
    "lng": -122.03,
-   "users": 6
-  },
-  {
-   "city": "Durham",
-   "country": "United States",
-   "lat": 35.99,
-   "lng": -78.9,
    "users": 6
   },
   {
