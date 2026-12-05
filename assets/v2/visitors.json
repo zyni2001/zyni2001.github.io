@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-04",
- "visitors": 1264,
+ "updated": "2026-12-05",
+ "visitors": 1270,
  "cities": 314,
  "countries": 37,
  "points": [
@@ -16,7 +16,7 @@
    "country": "United States",
    "lat": 37.87,
    "lng": -122.27,
-   "users": 105
+   "users": 106
   },
   {
    "city": "San Jose",
@@ -44,7 +44,7 @@
    "country": "United States",
    "lat": 37.45,
    "lng": -122.18,
-   "users": 33
+   "users": 34
   },
   {
    "city": "San Francisco",
@@ -58,14 +58,14 @@
    "country": "Hong Kong",
    "lat": 22.28,
    "lng": 114.17,
-   "users": 26
+   "users": 27
   },
   {
    "city": "Santa Clara",
    "country": "United States",
    "lat": 37.35,
    "lng": -121.96,
-   "users": 23
+   "users": 25
   },
   {
    "city": "Sunnyvale",
@@ -390,6 +390,13 @@
    "users": 4
   },
   {
+   "city": "Walnut Creek",
+   "country": "United States",
+   "lat": 37.91,
+   "lng": -122.06,
+   "users": 4
+  },
+  {
    "city": "Amsterdam",
    "country": "Netherlands",
    "lat": 52.37,
@@ -478,13 +485,6 @@
    "country": "China",
    "lat": 39.14,
    "lng": 117.18,
-   "users": 3
-  },
-  {
-   "city": "Walnut Creek",
-   "country": "United States",
-   "lat": 37.91,
-   "lng": -122.06,
    "users": 3
   },
   {
