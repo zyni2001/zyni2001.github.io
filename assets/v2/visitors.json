@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-05",
- "visitors": 1270,
- "cities": 314,
+ "updated": "2026-12-06",
+ "visitors": 1277,
+ "cities": 316,
  "countries": 37,
  "points": [
   {
@@ -9,7 +9,7 @@
    "country": "United States",
    "lat": 34.05,
    "lng": -118.24,
-   "users": 111
+   "users": 112
   },
   {
    "city": "Berkeley",
@@ -65,7 +65,7 @@
    "country": "United States",
    "lat": 37.35,
    "lng": -121.96,
-   "users": 25
+   "users": 26
   },
   {
    "city": "Sunnyvale",
@@ -79,7 +79,7 @@
    "country": "United States",
    "lat": 47.61,
    "lng": -122.33,
-   "users": 21
+   "users": 22
   },
   {
    "city": "Ann Arbor",
@@ -110,17 +110,17 @@
    "users": 15
   },
   {
-   "city": "Boston",
-   "country": "United States",
-   "lat": 42.36,
-   "lng": -71.06,
-   "users": 13
-  },
-  {
    "city": "Chicago",
    "country": "United States",
    "lat": 41.85,
    "lng": -87.65,
+   "users": 14
+  },
+  {
+   "city": "Boston",
+   "country": "United States",
+   "lat": 42.36,
+   "lng": -71.06,
    "users": 13
   },
   {
@@ -292,6 +292,13 @@
    "users": 6
   },
   {
+   "city": "Atlanta",
+   "country": "United States",
+   "lat": 33.75,
+   "lng": -84.39,
+   "users": 5
+  },
+  {
    "city": "Bellevue",
    "country": "United States",
    "lat": 47.61,
@@ -339,13 +346,6 @@
    "lat": 40.35,
    "lng": -74.66,
    "users": 5
-  },
-  {
-   "city": "Atlanta",
-   "country": "United States",
-   "lat": 33.75,
-   "lng": -84.39,
-   "users": 4
   },
   {
    "city": "Blacksburg",
@@ -1279,6 +1279,13 @@
    "users": 1
   },
   {
+   "city": "Green River",
+   "country": "United States",
+   "lat": 41.53,
+   "lng": -109.47,
+   "users": 1
+  },
+  {
    "city": "Groveland",
    "country": "United States",
    "lat": 28.56,
@@ -2144,6 +2151,13 @@
    "country": "United States",
    "lat": 42.58,
    "lng": -71.44,
+   "users": 1
+  },
+  {
+   "city": "Williamsport",
+   "country": "United States",
+   "lat": 41.24,
+   "lng": -77.0,
    "users": 1
   },
   {
