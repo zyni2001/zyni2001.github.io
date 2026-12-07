@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-06",
- "visitors": 1277,
- "cities": 316,
+ "updated": "2026-12-07",
+ "visitors": 1282,
+ "cities": 317,
  "countries": 37,
  "points": [
   {
@@ -103,6 +103,13 @@
    "users": 19
   },
   {
+   "city": "Shanghai",
+   "country": "China",
+   "lat": 31.22,
+   "lng": 121.46,
+   "users": 17
+  },
+  {
    "city": "Beijing",
    "country": "China",
    "lat": 39.91,
@@ -121,13 +128,6 @@
    "country": "United States",
    "lat": 42.36,
    "lng": -71.06,
-   "users": 13
-  },
-  {
-   "city": "Shanghai",
-   "country": "China",
-   "lat": 31.22,
-   "lng": 121.46,
    "users": 13
   },
   {
@@ -1556,6 +1556,13 @@
    "country": "United States",
    "lat": 47.62,
    "lng": -122.23,
+   "users": 1
+  },
+  {
+   "city": "Melbourne",
+   "country": "Australia",
+   "lat": -37.81,
+   "lng": 144.96,
    "users": 1
   },
   {
