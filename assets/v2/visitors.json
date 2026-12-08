@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-07",
- "visitors": 1282,
- "cities": 317,
+ "updated": "2026-12-08",
+ "visitors": 1267,
+ "cities": 318,
  "countries": 37,
  "points": [
   {
@@ -87,13 +87,6 @@
    "lat": 42.28,
    "lng": -83.74,
    "users": 20
-  },
-  {
-   "city": "Glenview",
-   "country": "United States",
-   "lat": 42.07,
-   "lng": -87.79,
-   "users": 19
   },
   {
    "city": "San Diego",
@@ -243,6 +236,13 @@
    "users": 7
   },
   {
+   "city": "Princeton",
+   "country": "United States",
+   "lat": 40.35,
+   "lng": -74.66,
+   "users": 7
+  },
+  {
    "city": "Urbana",
    "country": "United States",
    "lat": 40.11,
@@ -338,13 +338,6 @@
    "country": "United States",
    "lat": 40.5,
    "lng": -74.4,
-   "users": 5
-  },
-  {
-   "city": "Princeton",
-   "country": "United States",
-   "lat": 40.35,
-   "lng": -74.66,
    "users": 5
   },
   {
@@ -842,6 +835,13 @@
    "country": "United States",
    "lat": 38.8,
    "lng": -77.05,
+   "users": 1
+  },
+  {
+   "city": "Amherst",
+   "country": "United States",
+   "lat": 42.37,
+   "lng": -72.52,
    "users": 1
   },
   {
@@ -1647,6 +1647,13 @@
    "country": "United States",
    "lat": 47.13,
    "lng": -119.28,
+   "users": 1
+  },
+  {
+   "city": "Mount Pleasant",
+   "country": "United States",
+   "lat": 43.6,
+   "lng": -84.77,
    "users": 1
   },
   {
