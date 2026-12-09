@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08",
- "visitors": 1267,
+ "updated": "2026-12-09",
+ "visitors": 1268,
  "cities": 318,
  "countries": 37,
  "points": [
@@ -65,7 +65,7 @@
    "country": "United States",
    "lat": 37.35,
    "lng": -121.96,
-   "users": 26
+   "users": 27
   },
   {
    "city": "Sunnyvale",
