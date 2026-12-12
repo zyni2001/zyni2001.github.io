@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-11",
- "visitors": 1282,
- "cities": 320,
+ "updated": "2026-12-12",
+ "visitors": 1287,
+ "cities": 321,
  "countries": 37,
  "points": [
   {
@@ -44,7 +44,7 @@
    "country": "United States",
    "lat": 37.45,
    "lng": -122.18,
-   "users": 34
+   "users": 35
   },
   {
    "city": "San Francisco",
@@ -110,6 +110,13 @@
    "users": 15
   },
   {
+   "city": "Atlanta",
+   "country": "United States",
+   "lat": 33.75,
+   "lng": -84.39,
+   "users": 14
+  },
+  {
    "city": "Chicago",
    "country": "United States",
    "lat": 41.85,
@@ -128,13 +135,6 @@
    "country": "United States",
    "lat": 37.89,
    "lng": -122.3,
-   "users": 12
-  },
-  {
-   "city": "Atlanta",
-   "country": "United States",
-   "lat": 33.75,
-   "lng": -84.39,
    "users": 12
   },
   {
@@ -481,6 +481,13 @@
    "users": 3
   },
   {
+   "city": "Reston",
+   "country": "United States",
+   "lat": 38.97,
+   "lng": -77.34,
+   "users": 3
+  },
+  {
    "city": "Tianjin",
    "country": "China",
    "lat": 39.14,
@@ -709,13 +716,6 @@
    "country": "United States",
    "lat": 47.48,
    "lng": -122.22,
-   "users": 2
-  },
-  {
-   "city": "Reston",
-   "country": "United States",
-   "lat": 38.97,
-   "lng": -77.34,
    "users": 2
   },
   {
@@ -1031,6 +1031,13 @@
    "country": "Brazil",
    "lat": -25.46,
    "lng": -49.53,
+   "users": 1
+  },
+  {
+   "city": "Canton",
+   "country": "United States",
+   "lat": 32.61,
+   "lng": -90.04,
    "users": 1
   },
   {
