@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-12",
- "visitors": 1288,
- "cities": 321,
+ "updated": "2026-12-13",
+ "visitors": 1290,
+ "cities": 322,
  "countries": 37,
  "points": [
   {
@@ -404,6 +404,13 @@
    "users": 3
   },
   {
+   "city": "Emeryville",
+   "country": "United States",
+   "lat": 37.83,
+   "lng": -122.29,
+   "users": 3
+  },
+  {
    "city": "Evanston",
    "country": "United States",
    "lat": 42.04,
@@ -590,13 +597,6 @@
    "country": "United States",
    "lat": 42.33,
    "lng": -83.05,
-   "users": 2
-  },
-  {
-   "city": "Emeryville",
-   "country": "United States",
-   "lat": 37.83,
-   "lng": -122.29,
    "users": 2
   },
   {
@@ -1451,6 +1451,13 @@
    "country": "United States",
    "lat": 47.68,
    "lng": -122.21,
+   "users": 1
+  },
+  {
+   "city": "Koto City",
+   "country": "Japan",
+   "lat": 32.78,
+   "lng": 130.75,
    "users": 1
   },
   {
