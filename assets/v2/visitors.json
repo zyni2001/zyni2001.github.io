@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-13",
- "visitors": 1290,
+ "updated": "2026-12-15",
+ "visitors": 1293,
  "cities": 322,
  "countries": 37,
  "points": [
@@ -16,7 +16,7 @@
    "country": "United States",
    "lat": 37.87,
    "lng": -122.27,
-   "users": 106
+   "users": 107
   },
   {
    "city": "San Jose",
@@ -236,6 +236,13 @@
    "users": 8
   },
   {
+   "city": "Jersey City",
+   "country": "United States",
+   "lat": 40.73,
+   "lng": -74.08,
+   "users": 8
+  },
+  {
    "city": "Durham",
    "country": "United States",
    "lat": 35.99,
@@ -282,13 +289,6 @@
    "country": "United States",
    "lat": 37.32,
    "lng": -122.03,
-   "users": 6
-  },
-  {
-   "city": "Jersey City",
-   "country": "United States",
-   "lat": 40.73,
-   "lng": -74.08,
    "users": 6
   },
   {
