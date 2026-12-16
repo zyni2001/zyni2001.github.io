@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15",
- "visitors": 1293,
+ "updated": "2026-12-16",
+ "visitors": 1294,
  "cities": 322,
  "countries": 37,
  "points": [
@@ -103,18 +103,18 @@
    "users": 17
   },
   {
+   "city": "Atlanta",
+   "country": "United States",
+   "lat": 33.75,
+   "lng": -84.39,
+   "users": 15
+  },
+  {
    "city": "Beijing",
    "country": "China",
    "lat": 39.91,
    "lng": 116.4,
    "users": 15
-  },
-  {
-   "city": "Atlanta",
-   "country": "United States",
-   "lat": 33.75,
-   "lng": -84.39,
-   "users": 14
   },
   {
    "city": "Chicago",
