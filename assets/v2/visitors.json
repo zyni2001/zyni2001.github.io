@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-16",
- "visitors": 1296,
- "cities": 322,
+ "updated": "2026-12-17",
+ "visitors": 1304,
+ "cities": 325,
  "countries": 37,
  "points": [
   {
@@ -9,7 +9,7 @@
    "country": "United States",
    "lat": 34.05,
    "lng": -118.24,
-   "users": 113
+   "users": 114
   },
   {
    "city": "Berkeley",
@@ -23,14 +23,14 @@
    "country": "United States",
    "lat": 37.34,
    "lng": -121.89,
-   "users": 91
+   "users": 92
   },
   {
    "city": "Singapore",
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 53
+   "users": 52
   },
   {
    "city": "New York",
@@ -72,7 +72,7 @@
    "country": "United States",
    "lat": 37.37,
    "lng": -122.04,
-   "users": 23
+   "users": 25
   },
   {
    "city": "Seattle",
@@ -201,17 +201,17 @@
    "users": 11
   },
   {
-   "city": "Cambridge",
-   "country": "United States",
-   "lat": 42.38,
-   "lng": -71.11,
-   "users": 9
-  },
-  {
    "city": "Palo Alto",
    "country": "United States",
    "lat": 37.44,
    "lng": -122.14,
+   "users": 10
+  },
+  {
+   "city": "Cambridge",
+   "country": "United States",
+   "lat": 42.38,
+   "lng": -71.11,
    "users": 9
   },
   {
@@ -649,6 +649,13 @@
    "users": 2
   },
   {
+   "city": "Miami",
+   "country": "United States",
+   "lat": 25.77,
+   "lng": -80.19,
+   "users": 2
+  },
+  {
    "city": "Milford Mill",
    "country": "United States",
    "lat": 39.35,
@@ -1048,6 +1055,13 @@
    "users": 1
   },
   {
+   "city": "Charles Town",
+   "country": "United States",
+   "lat": 39.29,
+   "lng": -77.86,
+   "users": 1
+  },
+  {
    "city": "Cherryland",
    "country": "United States",
    "lat": 37.68,
@@ -1129,6 +1143,13 @@
    "country": "United States",
    "lat": 29.21,
    "lng": -81.02,
+   "users": 1
+  },
+  {
+   "city": "Decatur",
+   "country": "United States",
+   "lat": 34.61,
+   "lng": -86.98,
    "users": 1
   },
   {
@@ -1594,13 +1615,6 @@
    "users": 1
   },
   {
-   "city": "Miami",
-   "country": "United States",
-   "lat": 25.77,
-   "lng": -80.19,
-   "users": 1
-  },
-  {
    "city": "Minato City",
    "country": "Japan",
    "lat": 35.66,
@@ -1759,6 +1773,13 @@
    "country": "United States",
    "lat": 42.72,
    "lng": -84.43,
+   "users": 1
+  },
+  {
+   "city": "Oklahoma City",
+   "country": "United States",
+   "lat": 35.47,
+   "lng": -97.52,
    "users": 1
   },
   {
