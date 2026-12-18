@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-17",
- "visitors": 1304,
+ "updated": "2026-12-18",
+ "visitors": 1306,
  "cities": 325,
  "countries": 37,
  "points": [
@@ -54,17 +54,17 @@
    "users": 32
   },
   {
-   "city": "Hong Kong",
-   "country": "Hong Kong",
-   "lat": 22.28,
-   "lng": 114.17,
-   "users": 27
-  },
-  {
    "city": "Santa Clara",
    "country": "United States",
    "lat": 37.35,
    "lng": -121.96,
+   "users": 29
+  },
+  {
+   "city": "Hong Kong",
+   "country": "Hong Kong",
+   "lat": 22.28,
+   "lng": 114.17,
    "users": 27
   },
   {
