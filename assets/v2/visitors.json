@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-18",
- "visitors": 1306,
- "cities": 325,
+ "updated": "2026-12-20",
+ "visitors": 1310,
+ "cities": 326,
  "countries": 37,
  "points": [
   {
@@ -9,7 +9,7 @@
    "country": "United States",
    "lat": 34.05,
    "lng": -118.24,
-   "users": 114
+   "users": 115
   },
   {
    "city": "Berkeley",
@@ -79,7 +79,7 @@
    "country": "United States",
    "lat": 47.61,
    "lng": -122.33,
-   "users": 22
+   "users": 23
   },
   {
    "city": "Ann Arbor",
@@ -292,6 +292,13 @@
    "users": 6
   },
   {
+   "city": "Dallas",
+   "country": "United States",
+   "lat": 32.78,
+   "lng": -96.81,
+   "users": 6
+  },
+  {
    "city": "Park Forest Village",
    "country": "United States",
    "lat": 40.81,
@@ -303,13 +310,6 @@
    "country": "United States",
    "lat": 47.61,
    "lng": -122.2,
-   "users": 5
-  },
-  {
-   "city": "Dallas",
-   "country": "United States",
-   "lat": 32.78,
-   "lng": -96.81,
    "users": 5
   },
   {
@@ -1185,6 +1185,13 @@
    "country": "United States",
    "lat": 40.52,
    "lng": -111.86,
+   "users": 1
+  },
+  {
+   "city": "Dubai",
+   "country": "United Arab Emirates",
+   "lat": 25.08,
+   "lng": 55.31,
    "users": 1
   },
   {
