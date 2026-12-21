@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-20",
- "visitors": 1310,
- "cities": 326,
+ "updated": "2026-12-21",
+ "visitors": 1312,
+ "cities": 327,
  "countries": 37,
  "points": [
   {
@@ -30,7 +30,7 @@
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 52
+   "users": 53
   },
   {
    "city": "New York",
@@ -1479,6 +1479,13 @@
    "country": "United States",
    "lat": 47.68,
    "lng": -122.21,
+   "users": 1
+  },
+  {
+   "city": "Kolkata",
+   "country": "India",
+   "lat": 22.56,
+   "lng": 88.36,
    "users": 1
   },
   {
