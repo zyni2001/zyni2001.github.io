@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-22",
- "visitors": 1312,
- "cities": 327,
- "countries": 37,
+ "updated": "2026-12-23",
+ "visitors": 1324,
+ "cities": 333,
+ "countries": 38,
  "points": [
   {
    "city": "Los Angeles",
@@ -23,7 +23,7 @@
    "country": "United States",
    "lat": 37.34,
    "lng": -121.89,
-   "users": 92
+   "users": 93
   },
   {
    "city": "Singapore",
@@ -79,7 +79,7 @@
    "country": "United States",
    "lat": 47.61,
    "lng": -122.33,
-   "users": 23
+   "users": 24
   },
   {
    "city": "Ann Arbor",
@@ -103,17 +103,17 @@
    "users": 17
   },
   {
-   "city": "Atlanta",
-   "country": "United States",
-   "lat": 33.75,
-   "lng": -84.39,
-   "users": 15
-  },
-  {
    "city": "Beijing",
    "country": "China",
    "lat": 39.91,
    "lng": 116.4,
+   "users": 16
+  },
+  {
+   "city": "Atlanta",
+   "country": "United States",
+   "lat": 33.75,
+   "lng": -84.39,
    "users": 15
   },
   {
@@ -128,6 +128,13 @@
    "country": "United States",
    "lat": 42.36,
    "lng": -71.06,
+   "users": 13
+  },
+  {
+   "city": "Mountain View",
+   "country": "United States",
+   "lat": 37.39,
+   "lng": -122.08,
    "users": 13
   },
   {
@@ -149,13 +156,6 @@
    "country": "United States",
    "lat": 43.07,
    "lng": -89.4,
-   "users": 12
-  },
-  {
-   "city": "Mountain View",
-   "country": "United States",
-   "lat": 37.39,
-   "lng": -122.08,
    "users": 12
   },
   {
@@ -502,6 +502,13 @@
    "users": 3
   },
   {
+   "city": "Waterloo",
+   "country": "Canada",
+   "lat": 43.47,
+   "lng": -80.52,
+   "users": 3
+  },
+  {
    "city": "Wuhan",
    "country": "China",
    "lat": 30.58,
@@ -583,6 +590,13 @@
    "country": "United States",
    "lat": 38.98,
    "lng": -76.94,
+   "users": 2
+  },
+  {
+   "city": "Crescent City",
+   "country": "United States",
+   "lat": 41.76,
+   "lng": -124.2,
    "users": 2
   },
   {
@@ -775,13 +789,6 @@
    "users": 2
   },
   {
-   "city": "Waterloo",
-   "country": "Canada",
-   "lat": 43.47,
-   "lng": -80.52,
-   "users": 2
-  },
-  {
    "city": "West Lafayette",
    "country": "United States",
    "lat": 40.43,
@@ -898,6 +905,13 @@
    "country": "United States",
    "lat": 46.19,
    "lng": -123.83,
+   "users": 1
+  },
+  {
+   "city": "Bakersfield",
+   "country": "United States",
+   "lat": 35.37,
+   "lng": -119.02,
    "users": 1
   },
   {
@@ -1111,13 +1125,6 @@
    "users": 1
   },
   {
-   "city": "Crescent City",
-   "country": "United States",
-   "lat": 41.76,
-   "lng": -124.2,
-   "users": 1
-  },
-  {
    "city": "Darien",
    "country": "United States",
    "lat": 41.75,
@@ -1230,6 +1237,13 @@
    "users": 1
   },
   {
+   "city": "Elk City",
+   "country": "United States",
+   "lat": 35.41,
+   "lng": -99.4,
+   "users": 1
+  },
+  {
    "city": "Englewood",
    "country": "United States",
    "lat": 39.65,
@@ -1321,6 +1335,13 @@
    "users": 1
   },
   {
+   "city": "Goulburn",
+   "country": "Australia",
+   "lat": -34.75,
+   "lng": 149.72,
+   "users": 1
+  },
+  {
    "city": "Grand Junction",
    "country": "United States",
    "lat": 39.06,
@@ -1360,6 +1381,13 @@
    "country": "Netherlands",
    "lat": 52.38,
    "lng": 4.64,
+   "users": 1
+  },
+  {
+   "city": "Hanoi",
+   "country": "Vietnam",
+   "lat": 21.02,
+   "lng": 105.84,
    "users": 1
   },
   {
@@ -1832,6 +1860,13 @@
    "users": 1
   },
   {
+   "city": "Panama City",
+   "country": "United States",
+   "lat": 30.16,
+   "lng": -85.66,
+   "users": 1
+  },
+  {
    "city": "Paris",
    "country": "France",
    "lat": 48.85,
@@ -2060,6 +2095,13 @@
    "country": "Sweden",
    "lat": 59.33,
    "lng": 18.07,
+   "users": 1
+  },
+  {
+   "city": "Stockton",
+   "country": "United States",
+   "lat": 37.96,
+   "lng": -121.29,
    "users": 1
   },
   {
