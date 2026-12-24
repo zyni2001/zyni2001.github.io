@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23",
- "visitors": 1324,
+ "updated": "2026-12-24",
+ "visitors": 1327,
  "cities": 333,
  "countries": 38,
  "points": [
@@ -23,14 +23,14 @@
    "country": "United States",
    "lat": 37.34,
    "lng": -121.89,
-   "users": 93
+   "users": 94
   },
   {
    "city": "Singapore",
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 52
+   "users": 53
   },
   {
    "city": "New York",
@@ -124,17 +124,17 @@
    "users": 14
   },
   {
-   "city": "Boston",
-   "country": "United States",
-   "lat": 42.36,
-   "lng": -71.06,
-   "users": 13
-  },
-  {
    "city": "Mountain View",
    "country": "United States",
    "lat": 37.39,
    "lng": -122.08,
+   "users": 14
+  },
+  {
+   "city": "Boston",
+   "country": "United States",
+   "lat": 42.36,
+   "lng": -71.06,
    "users": 13
   },
   {
