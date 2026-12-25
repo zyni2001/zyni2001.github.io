@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "visitors": 1327,
  "cities": 333,
  "countries": 38,
@@ -30,7 +30,7 @@
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 53
+   "users": 52
   },
   {
    "city": "New York",
@@ -100,7 +100,7 @@
    "country": "China",
    "lat": 31.22,
    "lng": 121.46,
-   "users": 17
+   "users": 18
   },
   {
    "city": "Beijing",
