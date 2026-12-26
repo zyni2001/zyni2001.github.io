@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-25",
- "visitors": 1327,
+ "updated": "2026-12-26",
+ "visitors": 1330,
  "cities": 333,
  "countries": 38,
  "points": [
@@ -100,7 +100,7 @@
    "country": "China",
    "lat": 31.22,
    "lng": 121.46,
-   "users": 18
+   "users": 19
   },
   {
    "city": "Beijing",
@@ -166,6 +166,13 @@
    "users": 12
   },
   {
+   "city": "Warsaw",
+   "country": "Poland",
+   "lat": 52.23,
+   "lng": 21.01,
+   "users": 12
+  },
+  {
    "city": "Lanzhou",
    "country": "China",
    "lat": 36.06,
@@ -191,13 +198,6 @@
    "country": "Canada",
    "lat": 43.65,
    "lng": -79.38,
-   "users": 11
-  },
-  {
-   "city": "Warsaw",
-   "country": "Poland",
-   "lat": 52.23,
-   "lng": 21.01,
    "users": 11
   },
   {
@@ -404,6 +404,13 @@
    "users": 3
   },
   {
+   "city": "Detroit",
+   "country": "United States",
+   "lat": 42.33,
+   "lng": -83.05,
+   "users": 3
+  },
+  {
    "city": "Emeryville",
    "country": "United States",
    "lat": 37.83,
@@ -604,13 +611,6 @@
    "country": "United States",
    "lat": 34.02,
    "lng": -118.4,
-   "users": 2
-  },
-  {
-   "city": "Detroit",
-   "country": "United States",
-   "lat": 42.33,
-   "lng": -83.05,
    "users": 2
   },
   {
