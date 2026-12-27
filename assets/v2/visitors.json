@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26",
- "visitors": 1330,
+ "updated": "2026-12-27",
+ "visitors": 1333,
  "cities": 333,
  "countries": 38,
  "points": [
@@ -30,7 +30,7 @@
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 52
+   "users": 53
   },
   {
    "city": "New York",
@@ -131,6 +131,13 @@
    "users": 14
   },
   {
+   "city": "Austin",
+   "country": "United States",
+   "lat": 30.27,
+   "lng": -97.74,
+   "users": 13
+  },
+  {
    "city": "Boston",
    "country": "United States",
    "lat": 42.36,
@@ -142,13 +149,6 @@
    "country": "United States",
    "lat": 37.89,
    "lng": -122.3,
-   "users": 12
-  },
-  {
-   "city": "Austin",
-   "country": "United States",
-   "lat": 30.27,
-   "lng": -97.74,
    "users": 12
   },
   {
@@ -611,6 +611,13 @@
    "country": "United States",
    "lat": 34.02,
    "lng": -118.4,
+   "users": 2
+  },
+  {
+   "city": "Delhi",
+   "country": "India",
+   "lat": 28.65,
+   "lng": 77.23,
    "users": 2
   },
   {
@@ -1157,13 +1164,6 @@
    "country": "United States",
    "lat": 34.61,
    "lng": -86.98,
-   "users": 1
-  },
-  {
-   "city": "Delhi",
-   "country": "India",
-   "lat": 28.65,
-   "lng": 77.23,
    "users": 1
   },
   {
