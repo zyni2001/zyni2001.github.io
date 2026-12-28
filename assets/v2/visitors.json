@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27",
- "visitors": 1333,
+ "updated": "2026-12-28",
+ "visitors": 1337,
  "cities": 333,
  "countries": 38,
  "points": [
@@ -30,7 +30,7 @@
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 53
+   "users": 55
   },
   {
    "city": "New York",
@@ -404,6 +404,13 @@
    "users": 3
   },
   {
+   "city": "Charlottesville",
+   "country": "United States",
+   "lat": 38.03,
+   "lng": -78.48,
+   "users": 3
+  },
+  {
    "city": "Detroit",
    "country": "United States",
    "lat": 42.33,
@@ -579,13 +586,6 @@
    "users": 2
   },
   {
-   "city": "Charlottesville",
-   "country": "United States",
-   "lat": 38.03,
-   "lng": -78.48,
-   "users": 2
-  },
-  {
    "city": "College Park",
    "country": "United States",
    "lat": 33.65,
@@ -646,6 +646,13 @@
    "country": "United States",
    "lat": 39.74,
    "lng": -105.51,
+   "users": 2
+  },
+  {
+   "city": "Lafayette",
+   "country": "United States",
+   "lat": 40.42,
+   "lng": -86.88,
    "users": 2
   },
   {
@@ -1528,13 +1535,6 @@
    "country": "Japan",
    "lat": 35.02,
    "lng": 135.75,
-   "users": 1
-  },
-  {
-   "city": "Lafayette",
-   "country": "United States",
-   "lat": 40.42,
-   "lng": -86.88,
    "users": 1
   },
   {
