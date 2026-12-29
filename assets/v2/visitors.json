@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-28",
- "visitors": 1337,
+ "updated": "2026-12-29",
+ "visitors": 1340,
  "cities": 333,
  "countries": 38,
  "points": [
@@ -9,7 +9,7 @@
    "country": "United States",
    "lat": 34.05,
    "lng": -118.24,
-   "users": 115
+   "users": 116
   },
   {
    "city": "Berkeley",
@@ -30,7 +30,7 @@
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 55
+   "users": 57
   },
   {
    "city": "New York",
