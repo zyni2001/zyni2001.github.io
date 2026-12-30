@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-29",
- "visitors": 1340,
+ "updated": "2026-12-30",
+ "visitors": 1341,
  "cities": 333,
  "countries": 38,
  "points": [
@@ -58,7 +58,7 @@
    "country": "United States",
    "lat": 37.35,
    "lng": -121.96,
-   "users": 29
+   "users": 30
   },
   {
    "city": "Hong Kong",
