@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-30",
- "visitors": 1341,
- "cities": 333,
+ "updated": "2026-12-31",
+ "visitors": 1348,
+ "cities": 335,
  "countries": 38,
  "points": [
   {
@@ -9,7 +9,7 @@
    "country": "United States",
    "lat": 34.05,
    "lng": -118.24,
-   "users": 116
+   "users": 117
   },
   {
    "city": "Berkeley",
@@ -23,7 +23,7 @@
    "country": "United States",
    "lat": 37.34,
    "lng": -121.89,
-   "users": 94
+   "users": 96
   },
   {
    "city": "Singapore",
@@ -117,6 +117,13 @@
    "users": 15
   },
   {
+   "city": "Boston",
+   "country": "United States",
+   "lat": 42.36,
+   "lng": -71.06,
+   "users": 14
+  },
+  {
    "city": "Chicago",
    "country": "United States",
    "lat": 41.85,
@@ -138,10 +145,10 @@
    "users": 13
   },
   {
-   "city": "Boston",
-   "country": "United States",
-   "lat": 42.36,
-   "lng": -71.06,
+   "city": "Shenzhen",
+   "country": "China",
+   "lat": 22.55,
+   "lng": 114.07,
    "users": 13
   },
   {
@@ -156,13 +163,6 @@
    "country": "United States",
    "lat": 43.07,
    "lng": -89.4,
-   "users": 12
-  },
-  {
-   "city": "Shenzhen",
-   "country": "China",
-   "lat": 22.55,
-   "lng": 114.07,
    "users": 12
   },
   {
@@ -1055,6 +1055,13 @@
    "users": 1
   },
   {
+   "city": "Burlington",
+   "country": "United States",
+   "lat": 44.48,
+   "lng": -73.21,
+   "users": 1
+  },
+  {
    "city": "Cairo",
    "country": "Egypt",
    "lat": 30.06,
@@ -1528,6 +1535,13 @@
    "country": "Japan",
    "lat": 32.78,
    "lng": 130.75,
+   "users": 1
+  },
+  {
+   "city": "Kotzebue",
+   "country": "United States",
+   "lat": 66.9,
+   "lng": -162.6,
    "users": 1
   },
   {
