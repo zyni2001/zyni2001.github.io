@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-31",
- "visitors": 1348,
+ "updated": "2027-01-01",
+ "visitors": 1349,
  "cities": 335,
  "countries": 38,
  "points": [
@@ -30,7 +30,7 @@
    "country": "Singapore",
    "lat": 1.29,
    "lng": 103.85,
-   "users": 57
+   "users": 58
   },
   {
    "city": "New York",
